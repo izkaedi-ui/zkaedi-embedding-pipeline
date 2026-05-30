@@ -1,0 +1,549 @@
+{
+  "overall_score": 0.9753086419753086,
+  "grade": "A+",
+  "total_tests": 36,
+  "passed_tests": 36,
+  "success_rate": 1.0,
+  "results": [
+    {
+      "rule": "opportunity_detection",
+      "level": "high",
+      "passed": true,
+      "score": 1.0,
+      "message": "Found 24 opportunities (expected 2)",
+      "details": {
+        "found": 24,
+        "expected": 2
+      }
+    },
+    {
+      "rule": "profit_calculation",
+      "level": "critical",
+      "passed": true,
+      "score": 1.0,
+      "message": "Best opportunity profit: $3980.00",
+      "details": {
+        "profit": 3980.0,
+        "threshold": 0.02
+      }
+    },
+    {
+      "rule": "gas_optimization",
+      "level": "high",
+      "passed": true,
+      "score": 1.0,
+      "message": "Gas cost: $20.00",
+      "details": {
+        "gas_cost": 20.0,
+        "max_allowed": 30.0
+      }
+    },
+    {
+      "rule": "execution_success",
+      "level": "critical",
+      "passed": true,
+      "score": 1.0,
+      "message": "Execution status: success",
+      "details": {
+        "status": "success",
+        "net_profit": 3827.8066331101227
+      }
+    },
+    {
+      "rule": "strategy_diversity",
+      "level": "medium",
+      "passed": true,
+      "score": 1.0,
+      "message": "Found 2 different strategies",
+      "details": {
+        "strategies": [
+          "liquidation",
+          "liquidation",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage"
+        ],
+        "unique_count": 2
+      }
+    },
+    {
+      "rule": "risk_management",
+      "level": "high",
+      "passed": true,
+      "score": 0.8333333333333334,
+      "message": "Risk management validation",
+      "details": {
+        "risk_score": 0.8333333333333334
+      }
+    },
+    {
+      "rule": "opportunity_detection",
+      "level": "high",
+      "passed": true,
+      "score": 1.0,
+      "message": "Found 24 opportunities (expected 1)",
+      "details": {
+        "found": 24,
+        "expected": 1
+      }
+    },
+    {
+      "rule": "profit_calculation",
+      "level": "critical",
+      "passed": true,
+      "score": 1.0,
+      "message": "Best opportunity profit: $3980.00",
+      "details": {
+        "profit": 3980.0,
+        "threshold": 0.02
+      }
+    },
+    {
+      "rule": "gas_optimization",
+      "level": "high",
+      "passed": true,
+      "score": 1.0,
+      "message": "Gas cost: $20.00",
+      "details": {
+        "gas_cost": 20.0,
+        "max_allowed": 40.0
+      }
+    },
+    {
+      "rule": "execution_success",
+      "level": "critical",
+      "passed": true,
+      "score": 1.0,
+      "message": "Execution status: success",
+      "details": {
+        "status": "success",
+        "net_profit": 3908.292331816058
+      }
+    },
+    {
+      "rule": "strategy_diversity",
+      "level": "medium",
+      "passed": true,
+      "score": 1.0,
+      "message": "Found 2 different strategies",
+      "details": {
+        "strategies": [
+          "liquidation",
+          "liquidation",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage"
+        ],
+        "unique_count": 2
+      }
+    },
+    {
+      "rule": "risk_management",
+      "level": "high",
+      "passed": true,
+      "score": 0.8333333333333334,
+      "message": "Risk management validation",
+      "details": {
+        "risk_score": 0.8333333333333334
+      }
+    },
+    {
+      "rule": "opportunity_detection",
+      "level": "high",
+      "passed": true,
+      "score": 1.0,
+      "message": "Found 24 opportunities (expected 2)",
+      "details": {
+        "found": 24,
+        "expected": 2
+      }
+    },
+    {
+      "rule": "profit_calculation",
+      "level": "critical",
+      "passed": true,
+      "score": 1.0,
+      "message": "Best opportunity profit: $3980.00",
+      "details": {
+        "profit": 3980.0,
+        "threshold": 0.05
+      }
+    },
+    {
+      "rule": "gas_optimization",
+      "level": "high",
+      "passed": true,
+      "score": 1.0,
+      "message": "Gas cost: $20.00",
+      "details": {
+        "gas_cost": 20.0,
+        "max_allowed": 25.0
+      }
+    },
+    {
+      "rule": "execution_success",
+      "level": "critical",
+      "passed": true,
+      "score": 1.0,
+      "message": "Execution status: success",
+      "details": {
+        "status": "success",
+        "net_profit": 4240.828537166718
+      }
+    },
+    {
+      "rule": "strategy_diversity",
+      "level": "medium",
+      "passed": true,
+      "score": 1.0,
+      "message": "Found 2 different strategies",
+      "details": {
+        "strategies": [
+          "liquidation",
+          "liquidation",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage"
+        ],
+        "unique_count": 2
+      }
+    },
+    {
+      "rule": "risk_management",
+      "level": "high",
+      "passed": true,
+      "score": 0.8333333333333334,
+      "message": "Risk management validation",
+      "details": {
+        "risk_score": 0.8333333333333334
+      }
+    },
+    {
+      "rule": "opportunity_detection",
+      "level": "high",
+      "passed": true,
+      "score": 1.0,
+      "message": "Found 24 opportunities (expected 1)",
+      "details": {
+        "found": 24,
+        "expected": 1
+      }
+    },
+    {
+      "rule": "profit_calculation",
+      "level": "critical",
+      "passed": true,
+      "score": 1.0,
+      "message": "Best opportunity profit: $3980.00",
+      "details": {
+        "profit": 3980.0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "rule": "gas_optimization",
+      "level": "high",
+      "passed": true,
+      "score": 1.0,
+      "message": "Gas cost: $20.00",
+      "details": {
+        "gas_cost": 20.0,
+        "max_allowed": 20.0
+      }
+    },
+    {
+      "rule": "execution_success",
+      "level": "critical",
+      "passed": true,
+      "score": 1.0,
+      "message": "Execution status: success",
+      "details": {
+        "status": "success",
+        "net_profit": 4661.614359267531
+      }
+    },
+    {
+      "rule": "strategy_diversity",
+      "level": "medium",
+      "passed": true,
+      "score": 1.0,
+      "message": "Found 2 different strategies",
+      "details": {
+        "strategies": [
+          "liquidation",
+          "liquidation",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage"
+        ],
+        "unique_count": 2
+      }
+    },
+    {
+      "rule": "risk_management",
+      "level": "high",
+      "passed": true,
+      "score": 0.8333333333333334,
+      "message": "Risk management validation",
+      "details": {
+        "risk_score": 0.8333333333333334
+      }
+    },
+    {
+      "rule": "opportunity_detection",
+      "level": "high",
+      "passed": true,
+      "score": 1.0,
+      "message": "Found 24 opportunities (expected 1)",
+      "details": {
+        "found": 24,
+        "expected": 1
+      }
+    },
+    {
+      "rule": "profit_calculation",
+      "level": "critical",
+      "passed": true,
+      "score": 1.0,
+      "message": "Best opportunity profit: $3980.00",
+      "details": {
+        "profit": 3980.0,
+        "threshold": 0.02
+      }
+    },
+    {
+      "rule": "gas_optimization",
+      "level": "high",
+      "passed": true,
+      "score": 1.0,
+      "message": "Gas cost: $20.00",
+      "details": {
+        "gas_cost": 20.0,
+        "max_allowed": 30.0
+      }
+    },
+    {
+      "rule": "execution_success",
+      "level": "critical",
+      "passed": true,
+      "score": 1.0,
+      "message": "Execution status: success",
+      "details": {
+        "status": "success",
+        "net_profit": 4699.164729747438
+      }
+    },
+    {
+      "rule": "strategy_diversity",
+      "level": "medium",
+      "passed": true,
+      "score": 1.0,
+      "message": "Found 2 different strategies",
+      "details": {
+        "strategies": [
+          "liquidation",
+          "liquidation",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage"
+        ],
+        "unique_count": 2
+      }
+    },
+    {
+      "rule": "risk_management",
+      "level": "high",
+      "passed": true,
+      "score": 0.8333333333333334,
+      "message": "Risk management validation",
+      "details": {
+        "risk_score": 0.8333333333333334
+      }
+    },
+    {
+      "rule": "opportunity_detection",
+      "level": "high",
+      "passed": true,
+      "score": 1.0,
+      "message": "Found 24 opportunities (expected 1)",
+      "details": {
+        "found": 24,
+        "expected": 1
+      }
+    },
+    {
+      "rule": "profit_calculation",
+      "level": "critical",
+      "passed": true,
+      "score": 1.0,
+      "message": "Best opportunity profit: $3980.00",
+      "details": {
+        "profit": 3980.0,
+        "threshold": 0.02
+      }
+    },
+    {
+      "rule": "gas_optimization",
+      "level": "high",
+      "passed": true,
+      "score": 1.0,
+      "message": "Gas cost: $20.00",
+      "details": {
+        "gas_cost": 20.0,
+        "max_allowed": 30.0
+      }
+    },
+    {
+      "rule": "execution_success",
+      "level": "critical",
+      "passed": true,
+      "score": 1.0,
+      "message": "Execution status: success",
+      "details": {
+        "status": "success",
+        "net_profit": 4377.623944887458
+      }
+    },
+    {
+      "rule": "strategy_diversity",
+      "level": "medium",
+      "passed": true,
+      "score": 1.0,
+      "message": "Found 2 different strategies",
+      "details": {
+        "strategies": [
+          "liquidation",
+          "liquidation",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage",
+          "cross_dex_arbitrage"
+        ],
+        "unique_count": 2
+      }
+    },
+    {
+      "rule": "risk_management",
+      "level": "high",
+      "passed": true,
+      "score": 0.8333333333333334,
+      "message": "Risk management validation",
+      "details": {
+        "risk_score": 0.8333333333333334
+      }
+    }
+  ]
+}

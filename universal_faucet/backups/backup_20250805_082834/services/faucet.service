@@ -1,0 +1,16 @@
+[Unit]
+Description=faucet-service
+After=network.target
+
+[Service]
+Type=simple
+User=defi-user
+WorkingDirectory=I:\_embedding_pipeline\universal_faucet\production_deployment\systems\faucet
+ExecStart=C:\Users\ideak\python311-portable\python.exe simple_get_eth.py
+Restart=always
+RestartSec=10
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

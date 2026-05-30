@@ -1,0 +1,940 @@
+{
+  "total_claims": 49,
+  "successful_claims": 32,
+  "success_rate": 0.6530612244897959,
+  "claims_history": [
+    {
+      "success": true,
+      "user": "0x0000000000000000000000000000000000000000",
+      "network": "sepolia",
+      "rank": 52.0,
+      "gas_price": 43.66472352838767,
+      "congestion": 0.20151687429462148,
+      "hour": 0
+    },
+    {
+      "success": true,
+      "user": "0x0000000000000000000000000000000000000001",
+      "network": "sepolia",
+      "rank": 52.0,
+      "gas_price": 43.66472352838767,
+      "congestion": 0.20151687429462148,
+      "hour": 0
+    },
+    {
+      "success": false,
+      "user": "0x0000000000000000000000000000000000000002",
+      "network": "sepolia",
+      "rank": 45.0,
+      "gas_price": 43.66472352838767,
+      "congestion": 0.20151687429462148,
+      "hour": 0
+    },
+    {
+      "success": true,
+      "user": "0x0000000000000000000000000000000000000003",
+      "network": "sepolia",
+      "rank": 52.0,
+      "gas_price": 43.66472352838767,
+      "congestion": 0.20151687429462148,
+      "hour": 0
+    },
+    {
+      "success": true,
+      "user": "0x0000000000000000000000000000000000000004",
+      "network": "sepolia",
+      "rank": 52.0,
+      "gas_price": 43.66472352838767,
+      "congestion": 0.20151687429462148,
+      "hour": 0
+    },
+    {
+      "success": false,
+      "user": "0x0000000000000000000000000000000000000005",
+      "network": "sepolia",
+      "rank": 45.0,
+      "gas_price": 43.66472352838767,
+      "congestion": 0.20151687429462148,
+      "hour": 0
+    },
+    {
+      "success": true,
+      "user": "0x0000000000000000000000000000000000000006",
+      "network": "sepolia",
+      "rank": 52.0,
+      "gas_price": 43.66472352838767,
+      "congestion": 0.20151687429462148,
+      "hour": 0
+    },
+    {
+      "success": true,
+      "user": "0x0000000000000000000000000000000000000007",
+      "network": "sepolia",
+      "rank": 52.0,
+      "gas_price": 43.66472352838767,
+      "congestion": 0.20151687429462148,
+      "hour": 0
+    },
+    {
+      "success": true,
+      "user": "0x0000000000000000000000000000000000000008",
+      "network": "goerli",
+      "rank": 52.0,
+      "gas_price": 24.29020707701819,
+      "congestion": 0.15189891358811278,
+      "hour": 0
+    },
+    {
+      "success": true,
+      "user": "0x0000000000000000000000000000000000000009",
+      "network": "sepolia",
+      "rank": 52.0,
+      "gas_price": 43.66472352838767,
+      "congestion": 0.20151687429462148,
+      "hour": 0
+    },
+    {
+      "success": false,
+      "user": "0x000000000000000000000000000000000000000a",
+      "network": "sepolia",
+      "rank": 45.0,
+      "gas_price": 43.66472352838767,
+      "congestion": 0.20151687429462148,
+      "hour": 0
+    },
+    {
+      "success": true,
+      "user": "0x000000000000000000000000000000000000000b",
+      "network": "sepolia",
+      "rank": 52.0,
+      "gas_price": 43.66472352838767,
+      "congestion": 0.20151687429462148,
+      "hour": 0
+    },
+    {
+      "success": false,
+      "user": "0x000000000000000000000000000000000000000c",
+      "network": "sepolia",
+      "rank": 45.0,
+      "gas_price": 43.66472352838767,
+      "congestion": 0.20151687429462148,
+      "hour": 0
+    },
+    {
+      "success": true,
+      "user": "0x000000000000000000000000000000000000000d",
+      "network": "sepolia",
+      "rank": 52.0,
+      "gas_price": 43.66472352838767,
+      "congestion": 0.20151687429462148,
+      "hour": 0
+    },
+    {
+      "success": true,
+      "user": "0x000000000000000000000000000000000000000e",
+      "network": "sepolia",
+      "rank": 52.0,
+      "gas_price": 43.66472352838767,
+      "congestion": 0.20151687429462148,
+      "hour": 0
+    },
+    {
+      "success": true,
+      "user": "0x000000000000000000000000000000000000000f",
+      "network": "sepolia",
+      "rank": 52.0,
+      "gas_price": 43.66472352838767,
+      "congestion": 0.20151687429462148,
+      "hour": 0
+    },
+    {
+      "success": true,
+      "user": "0x0000000000000000000000000000000000000010",
+      "network": "sepolia",
+      "rank": 52.0,
+      "gas_price": 43.66472352838767,
+      "congestion": 0.20151687429462148,
+      "hour": 0
+    },
+    {
+      "success": false,
+      "user": "0x0000000000000000000000000000000000000011",
+      "network": "sepolia",
+      "rank": 45.0,
+      "gas_price": 43.66472352838767,
+      "congestion": 0.20151687429462148,
+      "hour": 0
+    },
+    {
+      "success": false,
+      "user": "0x0000000000000000000000000000000000000012",
+      "network": "sepolia",
+      "rank": 45.0,
+      "gas_price": 43.66472352838767,
+      "congestion": 0.20151687429462148,
+      "hour": 0
+    },
+    {
+      "success": true,
+      "user": "0x0000000000000000000000000000000000000013",
+      "network": "goerli",
+      "rank": 52.0,
+      "gas_price": 24.29020707701819,
+      "congestion": 0.15189891358811278,
+      "hour": 0
+    },
+    {
+      "success": true,
+      "user": "0x0000000000000000000000000000000000000014",
+      "network": "sepolia",
+      "rank": 52.0,
+      "gas_price": 43.66472352838767,
+      "congestion": 0.20151687429462148,
+      "hour": 0
+    },
+    {
+      "success": true,
+      "user": "0x0000000000000000000000000000000000000015",
+      "network": "sepolia",
+      "rank": 52.0,
+      "gas_price": 43.66472352838767,
+      "congestion": 0.20151687429462148,
+      "hour": 0
+    },
+    {
+      "success": true,
+      "user": "0x0000000000000000000000000000000000000016",
+      "network": "sepolia",
+      "rank": 52.0,
+      "gas_price": 43.66472352838767,
+      "congestion": 0.20151687429462148,
+      "hour": 0
+    },
+    {
+      "success": false,
+      "user": "0x0000000000000000000000000000000000000017",
+      "network": "goerli",
+      "rank": 45.0,
+      "gas_price": 24.29020707701819,
+      "congestion": 0.15189891358811278,
+      "hour": 0
+    },
+    {
+      "success": true,
+      "user": "0x0000000000000000000000000000000000000018",
+      "network": "sepolia",
+      "rank": 52.0,
+      "gas_price": 43.66472352838767,
+      "congestion": 0.20151687429462148,
+      "hour": 0
+    },
+    {
+      "success": true,
+      "user": "0x0000000000000000000000000000000000000019",
+      "network": "sepolia",
+      "rank": 52.0,
+      "gas_price": 43.66472352838767,
+      "congestion": 0.20151687429462148,
+      "hour": 0
+    },
+    {
+      "success": false,
+      "user": "0x000000000000000000000000000000000000001a",
+      "network": "sepolia",
+      "rank": 45.0,
+      "gas_price": 43.66472352838767,
+      "congestion": 0.20151687429462148,
+      "hour": 0
+    },
+    {
+      "success": true,
+      "user": "0x000000000000000000000000000000000000001b",
+      "network": "sepolia",
+      "rank": 52.0,
+      "gas_price": 43.66472352838767,
+      "congestion": 0.20151687429462148,
+      "hour": 0
+    },
+    {
+      "success": true,
+      "user": "0x000000000000000000000000000000000000001c",
+      "network": "sepolia",
+      "rank": 52.0,
+      "gas_price": 43.66472352838767,
+      "congestion": 0.20151687429462148,
+      "hour": 0
+    },
+    {
+      "success": true,
+      "user": "0x000000000000000000000000000000000000001d",
+      "network": "sepolia",
+      "rank": 52.0,
+      "gas_price": 43.66472352838767,
+      "congestion": 0.20151687429462148,
+      "hour": 0
+    },
+    {
+      "success": true,
+      "user": "0x000000000000000000000000000000000000001e",
+      "network": "sepolia",
+      "rank": 52.0,
+      "gas_price": 43.66472352838767,
+      "congestion": 0.20151687429462148,
+      "hour": 0
+    },
+    {
+      "success": true,
+      "user": "0x000000000000000000000000000000000000001f",
+      "network": "sepolia",
+      "rank": 52.0,
+      "gas_price": 43.66472352838767,
+      "congestion": 0.20151687429462148,
+      "hour": 0
+    },
+    {
+      "success": true,
+      "user": "0x0000000000000000000000000000000000000020",
+      "network": "sepolia",
+      "rank": 52.0,
+      "gas_price": 43.66472352838767,
+      "congestion": 0.20151687429462148,
+      "hour": 0
+    },
+    {
+      "success": true,
+      "user": "0x0000000000000000000000000000000000000021",
+      "network": "sepolia",
+      "rank": 52.0,
+      "gas_price": 43.66472352838767,
+      "congestion": 0.20151687429462148,
+      "hour": 0
+    },
+    {
+      "success": false,
+      "user": "0x0000000000000000000000000000000000000022",
+      "network": "sepolia",
+      "rank": 45.0,
+      "gas_price": 43.66472352838767,
+      "congestion": 0.20151687429462148,
+      "hour": 0
+    },
+    {
+      "success": true,
+      "user": "0x0000000000000000000000000000000000000023",
+      "network": "sepolia",
+      "rank": 52.0,
+      "gas_price": 43.66472352838767,
+      "congestion": 0.20151687429462148,
+      "hour": 0
+    },
+    {
+      "success": true,
+      "user": "0x0000000000000000000000000000000000000024",
+      "network": "sepolia",
+      "rank": 52.0,
+      "gas_price": 43.66472352838767,
+      "congestion": 0.20151687429462148,
+      "hour": 0
+    },
+    {
+      "success": false,
+      "user": "0x0000000000000000000000000000000000000025",
+      "network": "sepolia",
+      "rank": 45.0,
+      "gas_price": 43.66472352838767,
+      "congestion": 0.20151687429462148,
+      "hour": 0
+    },
+    {
+      "success": false,
+      "user": "0x0000000000000000000000000000000000000026",
+      "network": "goerli",
+      "rank": 45.0,
+      "gas_price": 24.29020707701819,
+      "congestion": 0.15189891358811278,
+      "hour": 0
+    },
+    {
+      "success": true,
+      "user": "0x0000000000000000000000000000000000000027",
+      "network": "sepolia",
+      "rank": 52.0,
+      "gas_price": 43.66472352838767,
+      "congestion": 0.20151687429462148,
+      "hour": 0
+    },
+    {
+      "success": true,
+      "user": "0x0000000000000000000000000000000000000028",
+      "network": "sepolia",
+      "rank": 52.0,
+      "gas_price": 43.66472352838767,
+      "congestion": 0.20151687429462148,
+      "hour": 0
+    },
+    {
+      "success": false,
+      "user": "0x0000000000000000000000000000000000000029",
+      "network": "sepolia",
+      "rank": 45.0,
+      "gas_price": 43.66472352838767,
+      "congestion": 0.20151687429462148,
+      "hour": 0
+    },
+    {
+      "success": false,
+      "user": "0x000000000000000000000000000000000000002a",
+      "network": "goerli",
+      "rank": 45.0,
+      "gas_price": 24.29020707701819,
+      "congestion": 0.15189891358811278,
+      "hour": 0
+    },
+    {
+      "success": false,
+      "user": "0x000000000000000000000000000000000000002b",
+      "network": "sepolia",
+      "rank": 45.0,
+      "gas_price": 43.66472352838767,
+      "congestion": 0.20151687429462148,
+      "hour": 0
+    },
+    {
+      "success": false,
+      "user": "0x000000000000000000000000000000000000002c",
+      "network": "sepolia",
+      "rank": 45.0,
+      "gas_price": 43.66472352838767,
+      "congestion": 0.20151687429462148,
+      "hour": 0
+    },
+    {
+      "success": true,
+      "user": "0x000000000000000000000000000000000000002d",
+      "network": "goerli",
+      "rank": 52.0,
+      "gas_price": 24.29020707701819,
+      "congestion": 0.15189891358811278,
+      "hour": 0
+    },
+    {
+      "success": true,
+      "user": "0x000000000000000000000000000000000000002e",
+      "network": "sepolia",
+      "rank": 52.0,
+      "gas_price": 43.66472352838767,
+      "congestion": 0.20151687429462148,
+      "hour": 0
+    },
+    {
+      "success": false,
+      "user": "0x000000000000000000000000000000000000002f",
+      "network": "sepolia",
+      "rank": 45.0,
+      "gas_price": 43.66472352838767,
+      "congestion": 0.20151687429462148,
+      "hour": 0
+    },
+    {
+      "success": false,
+      "user": "0x0000000000000000000000000000000000000030",
+      "network": "goerli",
+      "rank": 45.0,
+      "gas_price": 24.29020707701819,
+      "congestion": 0.15189891358811278,
+      "hour": 0
+    }
+  ],
+  "users": [
+    {
+      "wallet": "0x0000000000000000000000000000000000000000",
+      "behavior": "normal",
+      "success_rate": 0.8679655899200062,
+      "claim_frequency": 0.11587200960483045,
+      "last_claim": 1780109827.0151892,
+      "total_claims": 1,
+      "successful_claims": 1,
+      "rank": 52.0
+    },
+    {
+      "wallet": "0x0000000000000000000000000000000000000001",
+      "behavior": "normal",
+      "success_rate": 0.7884562118566841,
+      "claim_frequency": 0.09137338457319287,
+      "last_claim": 1780109827.0151978,
+      "total_claims": 1,
+      "successful_claims": 1,
+      "rank": 52.0
+    },
+    {
+      "wallet": "0x0000000000000000000000000000000000000002",
+      "behavior": "normal",
+      "success_rate": 0.825179446424994,
+      "claim_frequency": 0.09839936532239385,
+      "last_claim": 1780109827.0152032,
+      "total_claims": 1,
+      "successful_claims": 0,
+      "rank": 45.0
+    },
+    {
+      "wallet": "0x0000000000000000000000000000000000000003",
+      "behavior": "normal",
+      "success_rate": 0.8667855670745968,
+      "claim_frequency": 0.09077929525620049,
+      "last_claim": 1780109827.0152063,
+      "total_claims": 1,
+      "successful_claims": 1,
+      "rank": 52.0
+    },
+    {
+      "wallet": "0x0000000000000000000000000000000000000004",
+      "behavior": "normal",
+      "success_rate": 0.8147336669125648,
+      "claim_frequency": 0.08533784519989285,
+      "last_claim": 1780109827.0152082,
+      "total_claims": 1,
+      "successful_claims": 1,
+      "rank": 52.0
+    },
+    {
+      "wallet": "0x0000000000000000000000000000000000000005",
+      "behavior": "normal",
+      "success_rate": 0.8225130024333143,
+      "claim_frequency": 0.08608662797884738,
+      "last_claim": 1780109827.01521,
+      "total_claims": 1,
+      "successful_claims": 0,
+      "rank": 45.0
+    },
+    {
+      "wallet": "0x0000000000000000000000000000000000000006",
+      "behavior": "normal",
+      "success_rate": 0.8505920054419526,
+      "claim_frequency": 0.08033065229144165,
+      "last_claim": 1780109827.0152118,
+      "total_claims": 1,
+      "successful_claims": 1,
+      "rank": 52.0
+    },
+    {
+      "wallet": "0x0000000000000000000000000000000000000007",
+      "behavior": "normal",
+      "success_rate": 0.7500484390086996,
+      "claim_frequency": 0.10606526010570339,
+      "last_claim": 1780109827.0152128,
+      "total_claims": 1,
+      "successful_claims": 1,
+      "rank": 52.0
+    },
+    {
+      "wallet": "0x0000000000000000000000000000000000000008",
+      "behavior": "normal",
+      "success_rate": 0.7132813907380293,
+      "claim_frequency": 0.09269158486907328,
+      "last_claim": 1780109827.015214,
+      "total_claims": 1,
+      "successful_claims": 1,
+      "rank": 52.0
+    },
+    {
+      "wallet": "0x0000000000000000000000000000000000000009",
+      "behavior": "normal",
+      "success_rate": 0.8238021414546559,
+      "claim_frequency": 0.08905998555702332,
+      "last_claim": 1780109827.015216,
+      "total_claims": 1,
+      "successful_claims": 1,
+      "rank": 52.0
+    },
+    {
+      "wallet": "0x000000000000000000000000000000000000000a",
+      "behavior": "normal",
+      "success_rate": 0.7975481692356801,
+      "claim_frequency": 0.1093581031626925,
+      "last_claim": 1780109827.0152183,
+      "total_claims": 1,
+      "successful_claims": 0,
+      "rank": 45.0
+    },
+    {
+      "wallet": "0x000000000000000000000000000000000000000b",
+      "behavior": "normal",
+      "success_rate": 0.7989349891404534,
+      "claim_frequency": 0.08854212991475575,
+      "last_claim": 1780109827.01522,
+      "total_claims": 1,
+      "successful_claims": 1,
+      "rank": 52.0
+    },
+    {
+      "wallet": "0x000000000000000000000000000000000000000c",
+      "behavior": "normal",
+      "success_rate": 0.7048594593152989,
+      "claim_frequency": 0.08212507256810636,
+      "last_claim": 1780109827.0152214,
+      "total_claims": 1,
+      "successful_claims": 0,
+      "rank": 45.0
+    },
+    {
+      "wallet": "0x000000000000000000000000000000000000000d",
+      "behavior": "normal",
+      "success_rate": 0.8014816882664433,
+      "claim_frequency": 0.1170785795220886,
+      "last_claim": 1780109827.0152223,
+      "total_claims": 1,
+      "successful_claims": 1,
+      "rank": 52.0
+    },
+    {
+      "wallet": "0x000000000000000000000000000000000000000e",
+      "behavior": "normal",
+      "success_rate": 0.8710377013171196,
+      "claim_frequency": 0.1025020111238242,
+      "last_claim": 1780109827.0152235,
+      "total_claims": 1,
+      "successful_claims": 1,
+      "rank": 52.0
+    },
+    {
+      "wallet": "0x000000000000000000000000000000000000000f",
+      "behavior": "normal",
+      "success_rate": 0.873065470529533,
+      "claim_frequency": 0.10680376902982756,
+      "last_claim": 1780109827.015225,
+      "total_claims": 1,
+      "successful_claims": 1,
+      "rank": 52.0
+    },
+    {
+      "wallet": "0x0000000000000000000000000000000000000010",
+      "behavior": "normal",
+      "success_rate": 0.7204335855158455,
+      "claim_frequency": 0.08559518299406256,
+      "last_claim": 1780109827.0152261,
+      "total_claims": 1,
+      "successful_claims": 1,
+      "rank": 52.0
+    },
+    {
+      "wallet": "0x0000000000000000000000000000000000000011",
+      "behavior": "normal",
+      "success_rate": 0.7891376446367424,
+      "claim_frequency": 0.09923143104051603,
+      "last_claim": 1780109827.015227,
+      "total_claims": 1,
+      "successful_claims": 0,
+      "rank": 45.0
+    },
+    {
+      "wallet": "0x0000000000000000000000000000000000000012",
+      "behavior": "normal",
+      "success_rate": 0.8462578223810785,
+      "claim_frequency": 0.0998566851293065,
+      "last_claim": 1780109827.0152285,
+      "total_claims": 1,
+      "successful_claims": 0,
+      "rank": 45.0
+    },
+    {
+      "wallet": "0x0000000000000000000000000000000000000013",
+      "behavior": "normal",
+      "success_rate": 0.7254540505712253,
+      "claim_frequency": 0.0923008413311408,
+      "last_claim": 1780109827.0152297,
+      "total_claims": 1,
+      "successful_claims": 1,
+      "rank": 52.0
+    },
+    {
+      "wallet": "0x0000000000000000000000000000000000000014",
+      "behavior": "normal",
+      "success_rate": 0.7675015909520174,
+      "claim_frequency": 0.09517383085613489,
+      "last_claim": 1780109827.015231,
+      "total_claims": 1,
+      "successful_claims": 1,
+      "rank": 52.0
+    },
+    {
+      "wallet": "0x0000000000000000000000000000000000000015",
+      "behavior": "normal",
+      "success_rate": 0.8105960175355684,
+      "claim_frequency": 0.0844025936646693,
+      "last_claim": 1780109827.015232,
+      "total_claims": 1,
+      "successful_claims": 1,
+      "rank": 52.0
+    },
+    {
+      "wallet": "0x0000000000000000000000000000000000000016",
+      "behavior": "normal",
+      "success_rate": 0.8357860469037313,
+      "claim_frequency": 0.0929518997286653,
+      "last_claim": 1780109827.0152333,
+      "total_claims": 1,
+      "successful_claims": 1,
+      "rank": 52.0
+    },
+    {
+      "wallet": "0x0000000000000000000000000000000000000017",
+      "behavior": "normal",
+      "success_rate": 0.8148128190820471,
+      "claim_frequency": 0.11859480403706875,
+      "last_claim": 1780109827.0152345,
+      "total_claims": 1,
+      "successful_claims": 0,
+      "rank": 45.0
+    },
+    {
+      "wallet": "0x0000000000000000000000000000000000000018",
+      "behavior": "normal",
+      "success_rate": 0.8968276164799726,
+      "claim_frequency": 0.1049532220459438,
+      "last_claim": 1780109827.0152357,
+      "total_claims": 1,
+      "successful_claims": 1,
+      "rank": 52.0
+    },
+    {
+      "wallet": "0x0000000000000000000000000000000000000019",
+      "behavior": "normal",
+      "success_rate": 0.8157051972081948,
+      "claim_frequency": 0.08240412735414754,
+      "last_claim": 1780109827.015237,
+      "total_claims": 1,
+      "successful_claims": 1,
+      "rank": 52.0
+    },
+    {
+      "wallet": "0x000000000000000000000000000000000000001a",
+      "behavior": "normal",
+      "success_rate": 0.8061723717223066,
+      "claim_frequency": 0.11098544937899374,
+      "last_claim": 1780109827.0152383,
+      "total_claims": 1,
+      "successful_claims": 0,
+      "rank": 45.0
+    },
+    {
+      "wallet": "0x000000000000000000000000000000000000001b",
+      "behavior": "normal",
+      "success_rate": 0.876487928058747,
+      "claim_frequency": 0.08658257962638763,
+      "last_claim": 1780109827.0152395,
+      "total_claims": 1,
+      "successful_claims": 1,
+      "rank": 52.0
+    },
+    {
+      "wallet": "0x000000000000000000000000000000000000001c",
+      "behavior": "normal",
+      "success_rate": 0.7474626707455696,
+      "claim_frequency": 0.10332810716180141,
+      "last_claim": 1780109827.0152407,
+      "total_claims": 1,
+      "successful_claims": 1,
+      "rank": 52.0
+    },
+    {
+      "wallet": "0x000000000000000000000000000000000000001d",
+      "behavior": "normal",
+      "success_rate": 0.8007755349892701,
+      "claim_frequency": 0.08427129731524002,
+      "last_claim": 1780109827.015242,
+      "total_claims": 1,
+      "successful_claims": 1,
+      "rank": 52.0
+    },
+    {
+      "wallet": "0x000000000000000000000000000000000000001e",
+      "behavior": "trusted",
+      "success_rate": 0.8782919572129708,
+      "claim_frequency": 0.045492068100409434,
+      "last_claim": 1780109827.015244,
+      "total_claims": 1,
+      "successful_claims": 1,
+      "rank": 52.0
+    },
+    {
+      "wallet": "0x000000000000000000000000000000000000001f",
+      "behavior": "trusted",
+      "success_rate": 0.9916451608704997,
+      "claim_frequency": 0.04785327243713665,
+      "last_claim": 1780109827.0152452,
+      "total_claims": 1,
+      "successful_claims": 1,
+      "rank": 52.0
+    },
+    {
+      "wallet": "0x0000000000000000000000000000000000000020",
+      "behavior": "trusted",
+      "success_rate": 0.9383382520930376,
+      "claim_frequency": 0.06481601586526402,
+      "last_claim": 1780109827.0152466,
+      "total_claims": 1,
+      "successful_claims": 1,
+      "rank": 52.0
+    },
+    {
+      "wallet": "0x0000000000000000000000000000000000000021",
+      "behavior": "trusted",
+      "success_rate": 1.0253836984876896,
+      "claim_frequency": 0.03711388867529636,
+      "last_claim": 1780109827.0152476,
+      "total_claims": 1,
+      "successful_claims": 1,
+      "rank": 52.0
+    },
+    {
+      "wallet": "0x0000000000000000000000000000000000000022",
+      "behavior": "trusted",
+      "success_rate": 0.9773756383645578,
+      "claim_frequency": 0.06195365222836603,
+      "last_claim": 1780109827.015249,
+      "total_claims": 1,
+      "successful_claims": 0,
+      "rank": 45.0
+    },
+    {
+      "wallet": "0x0000000000000000000000000000000000000023",
+      "behavior": "trusted",
+      "success_rate": 0.8883620240700899,
+      "claim_frequency": 0.06339893467120045,
+      "last_claim": 1780109827.01525,
+      "total_claims": 1,
+      "successful_claims": 1,
+      "rank": 52.0
+    },
+    {
+      "wallet": "0x0000000000000000000000000000000000000024",
+      "behavior": "trusted",
+      "success_rate": 1.0166251521032341,
+      "claim_frequency": 0.0354250380829378,
+      "last_claim": 1780109827.0152512,
+      "total_claims": 1,
+      "successful_claims": 1,
+      "rank": 52.0
+    },
+    {
+      "wallet": "0x0000000000000000000000000000000000000025",
+      "behavior": "trusted",
+      "success_rate": 0.8551818690333979,
+      "claim_frequency": 0.03936570085183096,
+      "last_claim": 1780109827.0152526,
+      "total_claims": 1,
+      "successful_claims": 0,
+      "rank": 45.0
+    },
+    {
+      "wallet": "0x0000000000000000000000000000000000000026",
+      "behavior": "trusted",
+      "success_rate": 0.973676859745601,
+      "claim_frequency": 0.061063480147279955,
+      "last_claim": 1780109827.0152535,
+      "total_claims": 1,
+      "successful_claims": 0,
+      "rank": 45.0
+    },
+    {
+      "wallet": "0x0000000000000000000000000000000000000027",
+      "behavior": "trusted",
+      "success_rate": 0.8821759249462403,
+      "claim_frequency": 0.038788972107659254,
+      "last_claim": 1780109827.0152547,
+      "total_claims": 1,
+      "successful_claims": 1,
+      "rank": 52.0
+    },
+    {
+      "wallet": "0x0000000000000000000000000000000000000028",
+      "behavior": "abusive",
+      "success_rate": 0.2600245933028955,
+      "claim_frequency": 0.5165007736430902,
+      "last_claim": 1780109827.0152557,
+      "total_claims": 1,
+      "successful_claims": 1,
+      "rank": 52.0
+    },
+    {
+      "wallet": "0x0000000000000000000000000000000000000029",
+      "behavior": "abusive",
+      "success_rate": 0.2581226500588505,
+      "claim_frequency": 0.4969863723622369,
+      "last_claim": 1780109827.0152571,
+      "total_claims": 1,
+      "successful_claims": 0,
+      "rank": 45.0
+    },
+    {
+      "wallet": "0x000000000000000000000000000000000000002a",
+      "behavior": "abusive",
+      "success_rate": 0.32959127926389703,
+      "claim_frequency": 0.5105571713997311,
+      "last_claim": 1780109827.015258,
+      "total_claims": 1,
+      "successful_claims": 0,
+      "rank": 45.0
+    },
+    {
+      "wallet": "0x000000000000000000000000000000000000002b",
+      "behavior": "abusive",
+      "success_rate": 0.3550974029944189,
+      "claim_frequency": 0.5120435113203088,
+      "last_claim": 1780109827.0152595,
+      "total_claims": 1,
+      "successful_claims": 0,
+      "rank": 45.0
+    },
+    {
+      "wallet": "0x000000000000000000000000000000000000002c",
+      "behavior": "abusive",
+      "success_rate": 0.2901527071976102,
+      "claim_frequency": 0.5122793043088127,
+      "last_claim": 1780109827.0152605,
+      "total_claims": 1,
+      "successful_claims": 0,
+      "rank": 45.0
+    },
+    {
+      "wallet": "0x000000000000000000000000000000000000002d",
+      "behavior": "abusive",
+      "success_rate": 0.23903288830540353,
+      "claim_frequency": 0.481078373420618,
+      "last_claim": 1780109827.0152617,
+      "total_claims": 1,
+      "successful_claims": 1,
+      "rank": 52.0
+    },
+    {
+      "wallet": "0x000000000000000000000000000000000000002e",
+      "behavior": "abusive",
+      "success_rate": 0.3514085880766482,
+      "claim_frequency": 0.48478056269055786,
+      "last_claim": 1780109827.0152626,
+      "total_claims": 1,
+      "successful_claims": 1,
+      "rank": 52.0
+    },
+    {
+      "wallet": "0x000000000000000000000000000000000000002f",
+      "behavior": "new",
+      "success_rate": 0.6896692852848653,
+      "claim_frequency": 0.1809571822152085,
+      "last_claim": 1780109827.015264,
+      "total_claims": 1,
+      "successful_claims": 0,
+      "rank": 45.0
+    },
+    {
+      "wallet": "0x0000000000000000000000000000000000000030",
+      "behavior": "new",
+      "success_rate": 0.6387359240287988,
+      "claim_frequency": 0.2181293862421886,
+      "last_claim": 1780109827.015266,
+      "total_claims": 1,
+      "successful_claims": 0,
+      "rank": 45.0
+    }
+  ]
+}

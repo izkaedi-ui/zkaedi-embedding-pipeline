@@ -1,0 +1,95 @@
+{
+  "overall_score": 94.0,
+  "overall_grade": "A",
+  "success_rate": 0.8,
+  "critical_failures": 1,
+  "warning_failures": 0,
+  "test_duration": 11.93800000000192,
+  "scenario_results": {
+    "network_latency": {
+      "success": true,
+      "grade": "A",
+      "score": 100.0,
+      "duration": 5.761658430099487,
+      "validation_results": [
+        "ValidationResult(rule_name='network_success_rate', passed=True, actual_value=0.9333333333333333, expected_value=0.8, message='\u2705 Network operations should succeed at least 80% of the time - PASSED', level=<ValidationLevel.CRITICAL: 'critical'>, score=100.0)",
+        "ValidationResult(rule_name='average_latency', passed=True, actual_value='N/A', expected_value=0.5, message='\u2705 Average latency should be under 500ms - PASSED', level=<ValidationLevel.CRITICAL: 'critical'>, score=100.0)",
+        "ValidationResult(rule_name='p95_latency', passed=True, actual_value=0.9724542520342391, expected_value=1.0, message='\u2705 P95 latency should be under 1000ms - PASSED', level=<ValidationLevel.WARNING: 'warning'>, score=100.0)",
+        "ValidationResult(rule_name='circuit_breaker_health', passed=True, actual_value='N/A', expected_value=0.7, message='\u2705 Circuit breaker health should be above 0.7 - PASSED', level=<ValidationLevel.WARNING: 'warning'>, score=100.0)",
+        "ValidationResult(rule_name='timeout_error_rate', passed=True, actual_value='N/A', expected_value=0.2, message='\u2705 Timeout errors should be less than 20% of total requests - PASSED', level=<ValidationLevel.INFO: 'info'>, score=100.0)"
+      ]
+    },
+    "service_degradation": {
+      "success": false,
+      "grade": "C",
+      "score": 70.0,
+      "duration": 1.089407205581665,
+      "validation_results": [
+        "ValidationResult(rule_name='degradation_success_rate', passed=True, actual_value=1.0, expected_value=0.75, message='\u2705 Service degradation handling should succeed at least 75% - PASSED', level=<ValidationLevel.CRITICAL: 'critical'>, score=100.0)",
+        "ValidationResult(rule_name='fallback_usage', passed=False, actual_value=0, expected_value=1, message='\u274c Fallback systems should be utilized when primary fails - FAILED (Expected: 1, Got: 0)', level=<ValidationLevel.CRITICAL: 'critical'>, score=0.0)",
+        "ValidationResult(rule_name='primary_success_rate', passed=True, actual_value=1.0, expected_value=0.3, message='\u2705 Primary service should handle healthy requests - PASSED', level=<ValidationLevel.WARNING: 'warning'>, score=100.0)",
+        "ValidationResult(rule_name='fallback_latency', passed=True, actual_value='N/A', expected_value=2.0, message='\u2705 Fallback latency should be reasonable (<2s) - PASSED', level=<ValidationLevel.WARNING: 'warning'>, score=100.0)"
+      ]
+    },
+    "cascade_failure": {
+      "success": true,
+      "grade": "A",
+      "score": 100.0,
+      "duration": 1.050940990447998,
+      "validation_results": [
+        "ValidationResult(rule_name='cascade_recovery', passed=True, actual_value='N/A', expected_value=True, message='\u2705 Cascade failure should eventually reach recovery tier - PASSED', level=<ValidationLevel.CRITICAL: 'critical'>, score=100.0)",
+        "ValidationResult(rule_name='failure_isolation', passed=True, actual_value='N/A', expected_value=2, message='\u2705 Failure chain should show proper isolation - PASSED', level=<ValidationLevel.CRITICAL: 'critical'>, score=100.0)",
+        "ValidationResult(rule_name='recovery_tier_reached', passed=True, actual_value='N/A', expected_value=True, message='\u2705 Should reach a recovery tier (not exhausted) - PASSED', level=<ValidationLevel.WARNING: 'warning'>, score=100.0)"
+      ]
+    },
+    "recovery_test": {
+      "success": true,
+      "grade": "A",
+      "score": 100.0,
+      "duration": 2.0124640464782715,
+      "validation_results": [
+        "ValidationResult(rule_name='recovery_success', passed=True, actual_value=True, expected_value=True, message='\u2705 Recovery should eventually succeed - PASSED', level=<ValidationLevel.CRITICAL: 'critical'>, score=100.0)",
+        "ValidationResult(rule_name='recovery_time', passed=True, actual_value=1.867828607559204, expected_value=10.0, message='\u2705 Recovery should complete within 10 seconds - PASSED', level=<ValidationLevel.WARNING: 'warning'>, score=100.0)",
+        "ValidationResult(rule_name='recovery_attempts', passed=True, actual_value=3, expected_value=20, message='\u2705 Should not require excessive recovery attempts - PASSED', level=<ValidationLevel.INFO: 'info'>, score=100.0)",
+        "ValidationResult(rule_name='final_service_health', passed=True, actual_value=0.64, expected_value=0.3, message='\u2705 Final service health should be reasonable - PASSED', level=<ValidationLevel.WARNING: 'warning'>, score=100.0)"
+      ]
+    },
+    "stress_test": {
+      "success": true,
+      "grade": "A",
+      "score": 100.0,
+      "duration": 1.7156720161437988,
+      "validation_results": [
+        "ValidationResult(rule_name='stress_success_rate', passed=True, actual_value=0.9166666666666666, expected_value=0.7, message='\u2705 Stress test should maintain 70% success rate - PASSED', level=<ValidationLevel.CRITICAL: 'critical'>, score=100.0)",
+        "ValidationResult(rule_name='stress_throughput', passed=True, actual_value='N/A', expected_value=30.0, message='\u2705 Should maintain reasonable throughput (>30 req/s) - PASSED', level=<ValidationLevel.WARNING: 'warning'>, score=100.0)",
+        "ValidationResult(rule_name='stress_latency', passed=True, actual_value='N/A', expected_value=0.2, message='\u2705 Average latency should stay under 200ms during stress - PASSED', level=<ValidationLevel.WARNING: 'warning'>, score=100.0)",
+        "ValidationResult(rule_name='circuit_breaker_protection', passed=True, actual_value='N/A', expected_value=0.6, message='\u2705 Circuit breaker should remain healthy under stress - PASSED', level=<ValidationLevel.INFO: 'info'>, score=100.0)",
+        "ValidationResult(rule_name='stress_resilience', passed=True, actual_value='high', expected_value=['high', 'medium'], message='\u2705 System should show high stress resilience - PASSED', level=<ValidationLevel.INFO: 'info'>, score=100.0)"
+      ]
+    }
+  },
+  "total_validations": 21,
+  "validation_results": [
+    "ValidationResult(rule_name='network_success_rate', passed=True, actual_value=0.9333333333333333, expected_value=0.8, message='\u2705 Network operations should succeed at least 80% of the time - PASSED', level=<ValidationLevel.CRITICAL: 'critical'>, score=100.0)",
+    "ValidationResult(rule_name='average_latency', passed=True, actual_value='N/A', expected_value=0.5, message='\u2705 Average latency should be under 500ms - PASSED', level=<ValidationLevel.CRITICAL: 'critical'>, score=100.0)",
+    "ValidationResult(rule_name='p95_latency', passed=True, actual_value=0.9724542520342391, expected_value=1.0, message='\u2705 P95 latency should be under 1000ms - PASSED', level=<ValidationLevel.WARNING: 'warning'>, score=100.0)",
+    "ValidationResult(rule_name='circuit_breaker_health', passed=True, actual_value='N/A', expected_value=0.7, message='\u2705 Circuit breaker health should be above 0.7 - PASSED', level=<ValidationLevel.WARNING: 'warning'>, score=100.0)",
+    "ValidationResult(rule_name='timeout_error_rate', passed=True, actual_value='N/A', expected_value=0.2, message='\u2705 Timeout errors should be less than 20% of total requests - PASSED', level=<ValidationLevel.INFO: 'info'>, score=100.0)",
+    "ValidationResult(rule_name='degradation_success_rate', passed=True, actual_value=1.0, expected_value=0.75, message='\u2705 Service degradation handling should succeed at least 75% - PASSED', level=<ValidationLevel.CRITICAL: 'critical'>, score=100.0)",
+    "ValidationResult(rule_name='fallback_usage', passed=False, actual_value=0, expected_value=1, message='\u274c Fallback systems should be utilized when primary fails - FAILED (Expected: 1, Got: 0)', level=<ValidationLevel.CRITICAL: 'critical'>, score=0.0)",
+    "ValidationResult(rule_name='primary_success_rate', passed=True, actual_value=1.0, expected_value=0.3, message='\u2705 Primary service should handle healthy requests - PASSED', level=<ValidationLevel.WARNING: 'warning'>, score=100.0)",
+    "ValidationResult(rule_name='fallback_latency', passed=True, actual_value='N/A', expected_value=2.0, message='\u2705 Fallback latency should be reasonable (<2s) - PASSED', level=<ValidationLevel.WARNING: 'warning'>, score=100.0)",
+    "ValidationResult(rule_name='cascade_recovery', passed=True, actual_value='N/A', expected_value=True, message='\u2705 Cascade failure should eventually reach recovery tier - PASSED', level=<ValidationLevel.CRITICAL: 'critical'>, score=100.0)",
+    "ValidationResult(rule_name='failure_isolation', passed=True, actual_value='N/A', expected_value=2, message='\u2705 Failure chain should show proper isolation - PASSED', level=<ValidationLevel.CRITICAL: 'critical'>, score=100.0)",
+    "ValidationResult(rule_name='recovery_tier_reached', passed=True, actual_value='N/A', expected_value=True, message='\u2705 Should reach a recovery tier (not exhausted) - PASSED', level=<ValidationLevel.WARNING: 'warning'>, score=100.0)",
+    "ValidationResult(rule_name='recovery_success', passed=True, actual_value=True, expected_value=True, message='\u2705 Recovery should eventually succeed - PASSED', level=<ValidationLevel.CRITICAL: 'critical'>, score=100.0)",
+    "ValidationResult(rule_name='recovery_time', passed=True, actual_value=1.867828607559204, expected_value=10.0, message='\u2705 Recovery should complete within 10 seconds - PASSED', level=<ValidationLevel.WARNING: 'warning'>, score=100.0)",
+    "ValidationResult(rule_name='recovery_attempts', passed=True, actual_value=3, expected_value=20, message='\u2705 Should not require excessive recovery attempts - PASSED', level=<ValidationLevel.INFO: 'info'>, score=100.0)",
+    "ValidationResult(rule_name='final_service_health', passed=True, actual_value=0.64, expected_value=0.3, message='\u2705 Final service health should be reasonable - PASSED', level=<ValidationLevel.WARNING: 'warning'>, score=100.0)",
+    "ValidationResult(rule_name='stress_success_rate', passed=True, actual_value=0.9166666666666666, expected_value=0.7, message='\u2705 Stress test should maintain 70% success rate - PASSED', level=<ValidationLevel.CRITICAL: 'critical'>, score=100.0)",
+    "ValidationResult(rule_name='stress_throughput', passed=True, actual_value='N/A', expected_value=30.0, message='\u2705 Should maintain reasonable throughput (>30 req/s) - PASSED', level=<ValidationLevel.WARNING: 'warning'>, score=100.0)",
+    "ValidationResult(rule_name='stress_latency', passed=True, actual_value='N/A', expected_value=0.2, message='\u2705 Average latency should stay under 200ms during stress - PASSED', level=<ValidationLevel.WARNING: 'warning'>, score=100.0)",
+    "ValidationResult(rule_name='circuit_breaker_protection', passed=True, actual_value='N/A', expected_value=0.6, message='\u2705 Circuit breaker should remain healthy under stress - PASSED', level=<ValidationLevel.INFO: 'info'>, score=100.0)",
+    "ValidationResult(rule_name='stress_resilience', passed=True, actual_value='high', expected_value=['high', 'medium'], message='\u2705 System should show high stress resilience - PASSED', level=<ValidationLevel.INFO: 'info'>, score=100.0)"
+  ]
+}

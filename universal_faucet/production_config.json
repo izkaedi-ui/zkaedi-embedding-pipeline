@@ -1,0 +1,45 @@
+{
+  "deployment_info": {
+    "timestamp": "2025-08-05T08:41:24.925424",
+    "version": "1.0.0",
+    "environment": "production"
+  },
+  "systems": {
+    "mev_bot": {
+      "enabled": true,
+      "max_position_size": 10000,
+      "risk_tolerance": 0.3,
+      "min_profit_threshold": 0.5,
+      "gas_limit": 500000,
+      "monitoring_interval": 30
+    },
+    "flash_loan": {
+      "enabled": true,
+      "max_loan_amount": 50000,
+      "min_profit_threshold": 0.3,
+      "risk_score_limit": 0.4,
+      "monitoring_interval": 60
+    },
+    "yield_farming": {
+      "enabled": true,
+      "max_portfolio_risk": 0.25,
+      "min_apy_threshold": 0.05,
+      "rebalance_interval": 3600,
+      "monitoring_interval": 300
+    }
+  },
+  "monitoring": {
+    "dashboard_refresh": 30,
+    "alert_thresholds": {
+      "error_rate": 0.05,
+      "response_time": 5000,
+      "profit_margin": 0.1
+    }
+  },
+  "security": {
+    "api_keys_encrypted": true,
+    "rate_limiting": true,
+    "audit_logging": true,
+    "backup_frequency": "daily"
+  }
+}

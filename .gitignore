@@ -1,2 +1,9 @@
 cookiecutter-quantum-audio/
 cosmic-meta-template-generator/
+__pycache__/
+*.pyc
+*.pyo
+.coverage
+htmlcov/
+quantum-audio-service/
+*.egg-info/

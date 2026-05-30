@@ -1,0 +1,16 @@
+[Unit]
+Description=mev-bot-service
+After=network.target
+
+[Service]
+Type=simple
+User=defi-user
+WorkingDirectory=I:\_embedding_pipeline\universal_faucet\production_deployment\systems\mev_bot
+ExecStart=C:\Users\ideak\python311-portable\python.exe mev_bot_system.py
+Restart=always
+RestartSec=10
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,164 @@
+# Example Cascade Specification
+# Auto Cascade Generator YAML Configuration
+
+nodes:
+  - name: feature_A
+    type: transform
+    dependencies: []
+    drift_detectors:
+      - method: psi
+        threshold: 0.15
+        window: 100
+        parameters:
+          reference_window: 1000
+    fallbacks: []
+    criticality: 0.8
+    latency_cost: 1.0
+    parameters:
+      transform_type: "normalization"
+      
+  - name: feature_B
+    type: transform
+    dependencies: []
+    drift_detectors:
+      - method: residual_anomaly
+        threshold: 0.2
+        window: 300
+        parameters:
+          anomaly_window: 50
+    fallbacks: []
+    criticality: 0.7
+    latency_cost: 1.2
+    parameters:
+      transform_type: "encoding"
+      
+  - name: model_input
+    type: aggregator
+    dependencies: [feature_A, feature_B]
+    drift_detectors:
+      - method: uncertainty_shift
+        threshold: 0.1
+        window: 200
+        parameters:
+          uncertainty_window: 100
+    fallbacks:
+      - name: model_input_backup
+        confidence_penalty: 0.1
+        latency_multiplier: 1.1
+        parameters:
+          backup_strategy: "mean_imputation"
+    criticality: 0.9
+    latency_cost: 0.8
+    parameters:
+      aggregation_method: "concatenation"
+      
+  - name: model_M
+    type: model
+    dependencies: [model_input]
+    drift_detectors:
+      - method: psi
+        threshold: 0.1
+        window: 150
+        parameters:
+          reference_window: 2000
+      - method: residual_anomaly
+        threshold: 0.15
+        window: 250
+        parameters:
+          anomaly_window: 75
+    fallbacks:
+      - name: model_M_backup
+        confidence_penalty: 0.2
+        latency_multiplier: 1.3
+        parameters:
+          backup_model: "ensemble"
+      - name: model_M_degraded
+        confidence_penalty: 0.4
+        latency_multiplier: 1.5
+        parameters:
+          degraded_strategy: "rule_based"
+    criticality: 0.95
+    latency_cost: 2.0
+    parameters:
+      model_type: "neural_network"
+      architecture: "transformer"
+      
+  - name: model_output
+    type: service
+    dependencies: [model_M]
+    drift_detectors:
+      - method: cusum
+        threshold: 0.05
+        window: 100
+        parameters:
+          cusum_window: 50
+    fallbacks:
+      - name: model_output_backup
+        confidence_penalty: 0.15
+        latency_multiplier: 1.2
+        parameters:
+          backup_service: "cached_results"
+    criticality: 0.9
+    latency_cost: 0.5
+    parameters:
+      service_type: "prediction_service"
+
+mitigation_policy:
+  type: mpc
+  planning_horizon: 3
+  cost_weights:
+    drift_reduction: 1.0
+    latency: 0.5
+    oscillation_penalty: 2.0
+    confidence_loss: 0.8
+  parameters:
+    optimization_solver: "cvxpy"
+    constraint_tolerance: 0.01
+
+circuit_breakers:
+  default:
+    failure_threshold: 0.2
+    reset_timeout: 10
+    min_calls: 50
+    adaptive: true
+    parameters:
+      adaptive_window: 100
+      
+  feature_A:
+    failure_threshold: 0.15
+    reset_timeout: 15
+    min_calls: 30
+    adaptive: true
+    parameters:
+      adaptive_window: 75
+      
+  model_M:
+    failure_threshold: 0.1
+    reset_timeout: 20
+    min_calls: 100
+    adaptive: true
+    parameters:
+      adaptive_window: 200
+
+slos:
+  latency_p99: 100  # milliseconds
+  availability: 0.999
+  drift_detection_latency: 50  # milliseconds
+  recovery_time: 300  # seconds
+  oscillation_tolerance: 0.1
+
+recovery_rules:
+  hysteresis_window: 60  # seconds
+  reverse_cascade_threshold: 0.8
+  promotion_confidence: 0.9
+  max_rollback_depth: 3
+  parameters:
+    recovery_strategy: "gradual"
+    probe_interval: 30
+
+parameters:
+  belief_update_frequency: 1.0  # seconds
+  attribution_confidence_threshold: 0.7
+  checkpoint_frequency: 300  # seconds
+  max_checkpoint_history: 10
+  observability_level: "detailed" 

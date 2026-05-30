@@ -1,0 +1,208 @@
+[
+  {
+    "benchmark_id": "cascade_benchmark_1754314753",
+    "timestamp": 1754314753.4950383,
+    "iterations": 3,
+    "total_benchmark_duration": 27.69327139854431,
+    "performance_statistics": {
+      "avg_duration": 9.036440213521322,
+      "min_duration": 8.393179655075073,
+      "max_duration": 10.065182447433472,
+      "duration_std_dev": 0.9001918828802943,
+      "avg_score": 94.0,
+      "min_score": 94.0,
+      "max_score": 94.0,
+      "score_std_dev": 0.0,
+      "avg_success_rate": 0.8,
+      "min_success_rate": 0.8,
+      "max_success_rate": 0.8
+    },
+    "grade_distribution": {
+      "A": 3
+    },
+    "scenario_consistency": {
+      "service_degradation": {
+        "avg_score": 70.0,
+        "std_dev": 0.0,
+        "min_score": 70.0,
+        "max_score": 70.0,
+        "consistency_rating": "HIGH"
+      },
+      "network_latency": {
+        "avg_score": 100.0,
+        "std_dev": 0.0,
+        "min_score": 100.0,
+        "max_score": 100.0,
+        "consistency_rating": "HIGH"
+      },
+      "recovery_test": {
+        "avg_score": 100.0,
+        "std_dev": 0.0,
+        "min_score": 100.0,
+        "max_score": 100.0,
+        "consistency_rating": "HIGH"
+      },
+      "stress_test": {
+        "avg_score": 100.0,
+        "std_dev": 0.0,
+        "min_score": 100.0,
+        "max_score": 100.0,
+        "consistency_rating": "HIGH"
+      },
+      "cascade_failure": {
+        "avg_score": 100.0,
+        "std_dev": 0.0,
+        "min_score": 100.0,
+        "max_score": 100.0,
+        "consistency_rating": "HIGH"
+      }
+    },
+    "quality_metrics": {
+      "performance_stability": "HIGH",
+      "score_consistency": "HIGH",
+      "overall_reliability": 0.8,
+      "benchmark_confidence": "MEDIUM"
+    },
+    "recommendations": [
+      "\u2705 Excellent performance! System ready for production deployment."
+    ]
+  },
+  {
+    "benchmark_id": "cascade_benchmark_1754340649",
+    "timestamp": 1754340649.5464873,
+    "iterations": 3,
+    "total_benchmark_duration": 21.61910128593445,
+    "performance_statistics": {
+      "avg_duration": 7.199187358220418,
+      "min_duration": 7.001911878585815,
+      "max_duration": 7.389482498168945,
+      "duration_std_dev": 0.19387957640662554,
+      "avg_score": 93.71423516901979,
+      "min_score": 93.54933757714068,
+      "max_score": 94.0,
+      "score_std_dev": 0.24845688149114117,
+      "avg_success_rate": 0.8,
+      "min_success_rate": 0.8,
+      "max_success_rate": 0.8
+    },
+    "grade_distribution": {
+      "A": 3
+    },
+    "scenario_consistency": {
+      "cascade_failure": {
+        "avg_score": 100.0,
+        "std_dev": 0.0,
+        "min_score": 100.0,
+        "max_score": 100.0,
+        "consistency_rating": "HIGH"
+      },
+      "service_degradation": {
+        "avg_score": 70.0,
+        "std_dev": 0.0,
+        "min_score": 70.0,
+        "max_score": 70.0,
+        "consistency_rating": "HIGH"
+      },
+      "recovery_test": {
+        "avg_score": 100.0,
+        "std_dev": 0.0,
+        "min_score": 100.0,
+        "max_score": 100.0,
+        "consistency_rating": "HIGH"
+      },
+      "network_latency": {
+        "avg_score": 98.57117584509892,
+        "std_dev": 1.2422844074557011,
+        "min_score": 97.7466878857034,
+        "max_score": 100.0,
+        "consistency_rating": "HIGH"
+      },
+      "stress_test": {
+        "avg_score": 100.0,
+        "std_dev": 0.0,
+        "min_score": 100.0,
+        "max_score": 100.0,
+        "consistency_rating": "HIGH"
+      }
+    },
+    "quality_metrics": {
+      "performance_stability": "HIGH",
+      "score_consistency": "HIGH",
+      "overall_reliability": 0.8,
+      "benchmark_confidence": "MEDIUM"
+    },
+    "recommendations": [
+      "\u2705 Excellent performance! System ready for production deployment."
+    ]
+  },
+  {
+    "benchmark_id": "cascade_benchmark_1754340678",
+    "timestamp": 1754340678.4121852,
+    "iterations": 3,
+    "total_benchmark_duration": 18.612063884735107,
+    "performance_statistics": {
+      "avg_duration": 6.2032896677653,
+      "min_duration": 4.331298589706421,
+      "max_duration": 7.21722674369812,
+      "duration_std_dev": 1.6230643334211656,
+      "avg_score": 92.5909090909091,
+      "min_score": 89.77272727272728,
+      "max_score": 94.0,
+      "score_std_dev": 2.440617047028868,
+      "avg_success_rate": 0.7333333333333334,
+      "min_success_rate": 0.6,
+      "max_success_rate": 0.8
+    },
+    "grade_distribution": {
+      "A": 2,
+      "B": 1
+    },
+    "scenario_consistency": {
+      "stress_test": {
+        "avg_score": 100.0,
+        "std_dev": 0.0,
+        "min_score": 100.0,
+        "max_score": 100.0,
+        "consistency_rating": "HIGH"
+      },
+      "cascade_failure": {
+        "avg_score": 100.0,
+        "std_dev": 0.0,
+        "min_score": 100.0,
+        "max_score": 100.0,
+        "consistency_rating": "HIGH"
+      },
+      "network_latency": {
+        "avg_score": 92.95454545454545,
+        "std_dev": 12.203085235144364,
+        "min_score": 78.86363636363636,
+        "max_score": 100.0,
+        "consistency_rating": "MEDIUM"
+      },
+      "service_degradation": {
+        "avg_score": 70.0,
+        "std_dev": 0.0,
+        "min_score": 70.0,
+        "max_score": 70.0,
+        "consistency_rating": "HIGH"
+      },
+      "recovery_test": {
+        "avg_score": 100.0,
+        "std_dev": 0.0,
+        "min_score": 100.0,
+        "max_score": 100.0,
+        "consistency_rating": "HIGH"
+      }
+    },
+    "quality_metrics": {
+      "performance_stability": "MEDIUM",
+      "score_consistency": "HIGH",
+      "overall_reliability": 0.7333333333333334,
+      "benchmark_confidence": "MEDIUM"
+    },
+    "recommendations": [
+      "\u2705 Excellent performance! System ready for production deployment.",
+      "\ud83c\udfaf Focus on improving overall success rate (currently 73.3%)."
+    ]
+  }
+]

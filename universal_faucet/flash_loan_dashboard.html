@@ -1,0 +1,229 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>⚡ Flash Loan System Dashboard</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+        .header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        .header p {
+            margin: 10px 0 0 0;
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            padding: 30px;
+        }
+        .metric-card {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            border-left: 5px solid #007bff;
+        }
+        .metric-card.success {
+            border-left-color: #28a745;
+        }
+        .metric-card.warning {
+            border-left-color: #ffc107;
+        }
+        .metric-card.danger {
+            border-left-color: #dc3545;
+        }
+        .metric-title {
+            font-size: 1.1em;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #495057;
+        }
+        .metric-value {
+            font-size: 2.5em;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        .metric-subtitle {
+            font-size: 0.9em;
+            color: #6c757d;
+        }
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+        .status-green { background-color: #28a745; }
+        .status-yellow { background-color: #ffc107; }
+        .status-red { background-color: #dc3545; }
+        .opportunity-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        .opportunity-card {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            border: 1px solid #e9ecef;
+        }
+        .profit-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+        .profit-high { background-color: #d4edda; color: #155724; }
+        .profit-medium { background-color: #fff3cd; color: #856404; }
+        .profit-low { background-color: #f8d7da; color: #721c24; }
+        .footer {
+            background: #343a40;
+            color: white;
+            text-align: center;
+            padding: 20px;
+            font-size: 0.9em;
+        }
+        .refresh-info {
+            text-align: center;
+            padding: 15px;
+            background: #e9ecef;
+            color: #495057;
+            font-size: 0.9em;
+        }
+        .chart-container {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .provider-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        .provider-card {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>⚡ Flash Loan System Dashboard</h1>
+            <p>Real-time Arbitrage Monitoring & Risk Management</p>
+        </div>
+        
+        <div class="refresh-info">
+            📊 Last Updated: 2025-08-04 10:58:06 | 
+            🔄 Auto-refresh every 30 seconds
+        </div>
+        
+        <div class="metrics-grid">
+            
+            <div class="metric-card danger">
+                <div class="metric-title">⚠️ No Data Available</div>
+                <div class="metric-value">—</div>
+                <div class="metric-subtitle">Run flash loan system to see metrics</div>
+            </div>
+            
+        </div>
+        
+        <div style="padding: 0 30px 30px 30px;">
+            <h2>📈 Live Opportunities</h2>
+            <div class="opportunity-grid">
+                <div class='opportunity-card'>No opportunity data available</div>
+            </div>
+            
+            <h2>🏦 Provider Performance</h2>
+            <div class="provider-stats">
+                
+            <div class="provider-card">
+                <h4><span class="status-indicator status-green"></span>Aave</h4>
+                <p><strong>Fee:</strong> 0.09%</p>
+                <p><strong>Max Amount:</strong> $1M</p>
+                <p><strong>Status:</strong> Active</p>
+            </div>
+            
+            <div class="provider-card">
+                <h4><span class="status-indicator status-green"></span>Compound</h4>
+                <p><strong>Fee:</strong> 0.08%</p>
+                <p><strong>Max Amount:</strong> $500K</p>
+                <p><strong>Status:</strong> Active</p>
+            </div>
+            
+            <div class="provider-card">
+                <h4><span class="status-indicator status-green"></span>dYdX</h4>
+                <p><strong>Fee:</strong> 0.02%</p>
+                <p><strong>Max Amount:</strong> $2M</p>
+                <p><strong>Status:</strong> Active</p>
+            </div>
+            
+            <div class="provider-card">
+                <h4><span class="status-indicator status-green"></span>Balancer</h4>
+                <p><strong>Fee:</strong> 0.01%</p>
+                <p><strong>Max Amount:</strong> $10M</p>
+                <p><strong>Status:</strong> Active</p>
+            </div>
+            
+            <div class="provider-card">
+                <h4><span class="status-indicator status-green"></span>Uniswap V3</h4>
+                <p><strong>Fee:</strong> 0.30%</p>
+                <p><strong>Max Amount:</strong> $5M</p>
+                <p><strong>Status:</strong> Active</p>
+            </div>
+            
+            </div>
+            
+            <h2>🎯 System Health Overview</h2>
+            <p>No health data available</p>
+        </div>
+        
+        <div class="footer">
+            🚀 Universal Faucet Flash Loan System | Advanced Arbitrage Engine
+        </div>
+    </div>
+    
+    <script>
+        // Auto-refresh every 30 seconds
+        setTimeout(function() {
+            window.location.reload();
+        }, 30000);
+    </script>
+</body>
+</html>
