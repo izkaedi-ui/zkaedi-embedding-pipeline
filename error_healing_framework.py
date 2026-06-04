@@ -28,7 +28,7 @@ from collections import defaultdict, deque
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import asynccontextmanager
 from dataclasses import asdict, dataclass, field
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from enum import Enum, auto
 from functools import partial, wraps
 from pathlib import Path
@@ -131,7 +131,7 @@ class ErrorContext:
     """Comprehensive error context with quantum precision metadata."""
     
     error_id: str = field(default_factory=lambda: str(uuid.uuid4()))
-    timestamp: datetime = field(default_factory=datetime.utcnow)
+    timestamp: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
     severity: ErrorSeverity = ErrorSeverity.ERROR
     category: ErrorCategory = ErrorCategory.UNKNOWN_ERROR
     

@@ -18,7 +18,7 @@ import tempfile
 import time
 import uuid
 from dataclasses import asdict, dataclass
-from datetime import datetime, timedelta
+from datetime import datetime, timezone, timedelta
 from pathlib import Path
 from typing import Any, BackgroundTasks, Dict, List, Optional, Tuple, Union
 
@@ -33,7 +33,7 @@ from fastapi.responses import JSONResponse, StreamingResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from fastapi.staticfiles import StaticFiles
 # Pydantic models
-from pydantic import BaseModel, Field, validator
+from pydantic import BaseModel, Field
 from pydantic.config import ConfigDict
 
 from error_healing_framework import (ErrorContext, ErrorHealingEngine,
@@ -287,7 +287,7 @@ async def process_audio_task(
         # Update task status
         active_tasks[task_id].status = "processing"
         active_tasks[task_id].progress = 0.1
-        active_tasks[task_id].updated_at = datetime.utcnow()
+        active_tasks[task_id].updated_at = datetime.now(timezone.utc)
         
         await broadcast_task_update(task_id, {
             "type": "task_update",
@@ -337,7 +337,7 @@ async def process_audio_task(
         active_tasks[task_id].status = "completed"
         active_tasks[task_id].progress = 1.0
         active_tasks[task_id].result = ProcessingResultResponse(**result)
-        active_tasks[task_id].updated_at = datetime.utcnow()
+        active_tasks[task_id].updated_at = datetime.now(timezone.utc)
         
         await broadcast_task_update(task_id, {
             "type": "task_update",
@@ -355,7 +355,7 @@ async def process_audio_task(
         
         active_tasks[task_id].status = "failed"
         active_tasks[task_id].error = error_message
-        active_tasks[task_id].updated_at = datetime.utcnow()
+        active_tasks[task_id].updated_at = datetime.now(timezone.utc)
         
         await broadcast_task_update(task_id, {
             "type": "task_update",
@@ -442,7 +442,7 @@ async def root():
         "name": "Quantum Audio Processing API",
         "version": "2.0.0",
         "status": "running",
-        "timestamp": datetime.utcnow().isoformat(),
+        "timestamp": datetime.now(timezone.utc).isoformat(),
         "endpoints": {
             "docs": "/docs",
             "health": "/health",
@@ -484,7 +484,7 @@ async def health_check(
                     "websocket_connections": sum(len(conns) for conns in websocket_connections.values())
                 }
             },
-            timestamp=datetime.utcnow().isoformat()
+            timestamp=datetime.now(timezone.utc).isoformat()
         )
         
     except Exception as e:
@@ -494,7 +494,7 @@ async def health_check(
             components={
                 "error": str(e)
             },
-            timestamp=datetime.utcnow().isoformat()
+            timestamp=datetime.now(timezone.utc).isoformat()
         )
 
 
@@ -518,8 +518,8 @@ async def process_audio(
         task_info = TaskInfo(
             task_id=task_id,
             status="pending",
-            created_at=datetime.utcnow(),
-            updated_at=datetime.utcnow()
+            created_at=datetime.now(timezone.utc),
+            updated_at=datetime.now(timezone.utc)
         )
         active_tasks[task_id] = task_info
         
@@ -711,7 +711,7 @@ async def websocket_endpoint(websocket: WebSocket, task_id: str):
             "data": {
                 "task_id": task_id,
                 "status": "connected",
-                "timestamp": datetime.utcnow().isoformat()
+                "timestamp": datetime.now(timezone.utc).isoformat()
             }
         }))
         
@@ -724,7 +724,7 @@ async def websocket_endpoint(websocket: WebSocket, task_id: str):
                     "status": task_info.status,
                     "progress": task_info.progress,
                     "message": task_info.message,
-                    "result": task_info.result.dict() if task_info.result else None,
+                    "result": task_info.result.model_dump() if task_info.result else None,
                     "error": task_info.error
                 }
             }))
@@ -743,14 +743,14 @@ async def websocket_endpoint(websocket: WebSocket, task_id: str):
                 if message.get("type") == "ping":
                     await websocket.send_text(json.dumps({
                         "type": "pong",
-                        "timestamp": datetime.utcnow().isoformat()
+                        "timestamp": datetime.now(timezone.utc).isoformat()
                     }))
                     
             except asyncio.TimeoutError:
                 # Send heartbeat
                 await websocket.send_text(json.dumps({
                     "type": "heartbeat",
-                    "timestamp": datetime.utcnow().isoformat()
+                    "timestamp": datetime.now(timezone.utc).isoformat()
                 }))
                 
     except WebSocketDisconnect:
@@ -777,7 +777,7 @@ async def http_exception_handler(request, exc):
         content={
             "error": exc.detail,
             "status_code": exc.status_code,
-            "timestamp": datetime.utcnow().isoformat()
+            "timestamp": datetime.now(timezone.utc).isoformat()
         }
     )
 
@@ -791,7 +791,7 @@ async def general_exception_handler(request, exc):
         content={
             "error": "Internal server error",
             "detail": str(exc) if app.debug else "An unexpected error occurred",
-            "timestamp": datetime.utcnow().isoformat()
+            "timestamp": datetime.now(timezone.utc).isoformat()
         }
     )
 

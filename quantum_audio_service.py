@@ -40,7 +40,7 @@ import soundfile as sf
 import tomli
 import yaml
 from anyio import to_thread
-from pydantic import BaseModel, Field, validator
+from pydantic import BaseModel, Field, field_validator, ValidationInfo
 from pydantic.config import ConfigDict
 
 if TYPE_CHECKING:
@@ -158,7 +158,8 @@ class AudioConfig(BaseModel):
         description="Supported audio file formats"
     )
     
-    @validator('supported_formats')
+    @field_validator('supported_formats')
+    @classmethod
     def validate_formats(cls, v):
         """Validate supported formats."""
         valid_formats = {fmt.extension for fmt in AudioFormat}
@@ -207,18 +208,21 @@ class SpectralConfig(BaseModel):
         description="Number of MFCC coefficients"
     )
     
-    @validator('n_fft')
+    @field_validator('n_fft')
+    @classmethod
     def validate_n_fft(cls, v):
         """Validate n_fft is power of 2."""
         if v & (v - 1) != 0:
             raise ValueError(f"n_fft must be power of 2, got {v}")
         return v
     
-    @validator('hop_length')
-    def validate_hop_length(cls, v, values):
+    @field_validator('hop_length')
+    @classmethod
+    def validate_hop_length(cls, v, info: ValidationInfo):
         """Validate hop_length relative to n_fft."""
-        if 'n_fft' in values and v > values['n_fft']:
-            raise ValueError(f"hop_length ({v}) must be <= n_fft ({values['n_fft']})")
+        n_fft = info.data.get('n_fft')
+        if n_fft is not None and v > n_fft:
+            raise ValueError(f"hop_length ({v}) must be <= n_fft ({n_fft})")
         return v
 
 
@@ -1435,7 +1439,7 @@ class QuantumAudioProcessingService:
                 'bpm_detectors': list(self.bpm_detectors.keys()),
                 'embedding_extractors': list(self.embedding_extractors.keys())
             },
-            'configuration': self.config.dict(),
+            'configuration': self.config.model_dump(),
             'system_metrics': system_metrics,
             'performance_summary': self.profiler.get_performance_summary()
         }

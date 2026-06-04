@@ -24,7 +24,7 @@ from collections import defaultdict, deque
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from contextlib import asynccontextmanager
 from dataclasses import asdict, dataclass, field
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from enum import Enum, auto
 from functools import lru_cache, wraps
 from pathlib import Path
@@ -118,7 +118,7 @@ class FeatureMetadata:
     feature_id: str = field(default_factory=lambda: str(uuid.uuid4()))
     feature_type: FeatureType = FeatureType.EMBEDDING
     source_file: Optional[str] = None
-    created_at: datetime = field(default_factory=datetime.utcnow)
+    created_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
     updated_at: Optional[datetime] = None
     
     # Audio source metadata
@@ -497,7 +497,7 @@ class SQLiteFeatureStorage:
             
             # Update metadata
             metadata.vector_dimension = feature_vector.shape[0] if feature_vector.ndim == 1 else feature_vector.shape[1]
-            metadata.updated_at = datetime.utcnow()
+            metadata.updated_at = datetime.now(timezone.utc)
             
             # Compute checksum
             checksum = self._compute_vector_checksum(feature_vector)

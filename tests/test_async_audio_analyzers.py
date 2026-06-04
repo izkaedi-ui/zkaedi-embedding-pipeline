@@ -738,7 +738,7 @@ class TestIntegration:
         audio_samples = []
         for i in range(10):
             sample_rate = 22050
-            duration = 1.0
+            duration = 3.0
             t = np.linspace(0, duration, int(sample_rate * duration))
             audio = np.sin(2 * np.pi * (440 + i * 50) * t) + 0.1 * np.random.randn(len(t))
             audio_samples.append(audio)
