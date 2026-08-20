@@ -95,31 +95,33 @@ contract UniversalFaucet is ReentrancyGuard, Ownable {
     // ============ CORE FUNCTIONS ============
 
     /**
-     * @dev Claim tokens from the faucet
+     * @dev Dispatch tokens from the faucet (onlyOwner)
      * @param network The testnet network identifier
+     * @param user The user address receiving tokens
      * @param userRank The user's rank score (0-100) for adaptive amounts
      */
-    function claim(string memory network, uint256 userRank) 
+    function dispatchClaim(string memory network, address user, uint256 userRank) 
         external 
+        onlyOwner
         nonReentrant 
         onlyActiveNetwork(network)
-        notBlacklisted(network, msg.sender)
+        notBlacklisted(network, user)
     {
         require(userRank <= 100, "Invalid rank");
         
         NetworkConfig memory config = networkConfigs[network];
-        UserInfo storage user = userInfo[network][msg.sender];
+        UserInfo storage userStats = userInfo[network][user];
         
         // Check cooldown
         require(
-            block.timestamp >= user.lastClaim + config.cooldownPeriod,
+            block.timestamp >= userStats.lastClaim + config.cooldownPeriod,
             "Cooldown period not elapsed"
         );
         
         // Check daily limit
         uint256 today = block.timestamp / 1 days;
         require(
-            dailyClaims[network][msg.sender][today] < config.maxClaimsPerDay,
+            dailyClaims[network][user][today] < config.maxClaimsPerDay,
             "Daily claim limit exceeded"
         );
         
@@ -135,22 +137,22 @@ contract UniversalFaucet is ReentrancyGuard, Ownable {
         );
         
         // Update user info
-        user.lastClaim = block.timestamp;
-        user.totalClaims++;
-        user.totalAmount += claimAmount;
-        dailyClaims[network][msg.sender][today]++;
+        userStats.lastClaim = block.timestamp;
+        userStats.totalClaims++;
+        userStats.totalAmount += claimAmount;
+        dailyClaims[network][user][today]++;
         
         // Update global statistics
         _totalClaims.increment();
         _totalAmountDistributed.increment();
         
         // Transfer tokens
-        (bool success, ) = payable(msg.sender).call{value: claimAmount}("");
+        (bool success, ) = payable(user).call{value: claimAmount}("");
         require(success, "Transfer failed");
         
         emit TokensClaimed(
             network,
-            msg.sender,
+            user,
             claimAmount,
             block.timestamp,
             userRank

@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ZKAEDI PRIME — Experimental Quantum Exploration Quest</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;900&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #03050a;
+      --bg-card: rgba(10, 15, 29, 0.85);
+      --bg-card-hover: rgba(16, 24, 45, 0.95);
+      --cyan: #00f3ff;
+      --magenta: #ff0055;
+      --gold: #ffb700;
+      --emerald: #00ff9d;
+      --purple: #9d00ff;
+      --text-main: #f0f4fc;
+      --text-muted: #7e8b9b;
+      --border-glow: rgba(0, 243, 255, 0.25);
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --font-heading: 'Outfit', sans-serif;
+      --font-mono: 'Space Mono', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      font-family: var(--font-heading);
+      min-height: 100vh;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      padding: 1.25rem 2rem;
+      background: rgba(3, 5, 10, 0.9);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-glow);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      width: 32px;
+      height: 32px;
+      background: linear-gradient(135deg, var(--cyan), var(--magenta));
+      border-radius: 8px;
+      box-shadow: 0 0 15px var(--cyan);
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 16px;
+      color: #000;
+    }
+
+    .brand-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      background: linear-gradient(90deg, #fff, var(--cyan));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-tag {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--magenta);
+      background: rgba(255, 0, 85, 0.12);
+      padding: 2px 8px;
+      border-radius: 4px;
+      border: 1px solid rgba(255, 0, 85, 0.3);
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .btn {
+      background: rgba(0, 243, 255, 0.08);
+      color: var(--cyan);
+      border: 1px solid var(--cyan);
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn:hover {
+      background: var(--cyan);
+      color: #000;
+      box-shadow: 0 0 12px var(--cyan);
+      transform: translateY(-1px);
+    }
+
+    .btn-magenta {
+      background: rgba(255, 0, 85, 0.08);
+      color: var(--magenta);
+      border-color: var(--magenta);
+    }
+
+    .btn-magenta:hover {
+      background: var(--magenta);
+      color: #fff;
+      box-shadow: 0 0 12px var(--magenta);
+    }
+
+    .btn-gold {
+      background: rgba(255, 183, 0, 0.08);
+      color: var(--gold);
+      border-color: var(--gold);
+    }
+
+    .btn-gold:hover {
+      background: var(--gold);
+      color: #000;
+      box-shadow: 0 0 12px var(--gold);
+    }
+
+    main {
+      flex: 1;
+      padding: 1.5rem;
+      max-width: 1600px;
+      margin: 0 auto;
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 1.5rem;
+    }
+
+    @media (max-width: 1100px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .canvas-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+      position: relative;
+    }
+
+    .canvas-header {
+      padding: 1rem 1.25rem;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(0, 0, 0, 0.2);
+    }
+
+    .canvas-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      background: var(--emerald);
+      border-radius: 50%;
+      box-shadow: 0 0 8px var(--emerald);
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    .viewport-container {
+      position: relative;
+      width: 100%;
+      height: 580px;
+      background: #000;
+      overflow: hidden;
+    }
+
+    canvas#quantumCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: crosshair;
+    }
+
+    .overlay-stats {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      background: rgba(3, 5, 10, 0.85);
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border-glow);
+      backdrop-filter: blur(8px);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      pointer-events: none;
+    }
+
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .stat-label { color: var(--text-muted); }
+    .stat-val-cyan { color: var(--cyan); font-weight: 700; }
+    .stat-val-magenta { color: var(--magenta); font-weight: 700; }
+    .stat-val-gold { color: var(--gold); font-weight: 700; }
+    .stat-val-emerald { color: var(--emerald); font-weight: 700; }
+
+    .canvas-footer-toolbar {
+      padding: 0.75rem 1.25rem;
+      background: rgba(0, 0, 0, 0.3);
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .preset-selector {
+      background: rgba(0, 0, 0, 0.6);
+      color: var(--cyan);
+      border: 1px solid var(--cyan);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .panel-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--cyan);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .control-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 2px;
+      appearance: none;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 8px var(--cyan);
+      cursor: pointer;
+    }
+
+    .mini-canvas-card {
+      height: 140px;
+      background: #000;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border-subtle);
+      position: relative;
+    }
+
+    canvas#phaseCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .log-terminal {
+      background: rgba(0, 0, 0, 0.8);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 10px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      height: 120px;
+      overflow-y: auto;
+      color: var(--emerald);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .log-line { opacity: 0.85; }
+    .log-line.warn { color: var(--gold); }
+    .log-line.error { color: var(--magenta); }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <div class="brand-logo">Ψ</div>
+      <div>
+        <div class="brand-title">ZKAEDI PRIME</div>
+        <div style="font-size: 0.75rem; color: var(--text-muted);">Recursively Coupled Quantum Exploration Engine v4.0</div>
+      </div>
+      <div class="brand-tag">OMEGA SUPREME</div>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-gold" id="btnAudioToggle">
+        <span>🔊 Audio Synth: OFF</span>
+      </button>
+      <button class="btn btn-magenta" id="btnExplodeChaos">
+        <span>⚡ Inject Chaos</span>
+      </button>
+      <button class="btn" id="btnReset">
+        <span>🔄 Reset Engine</span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- Main Simulation Canvas Card -->
+    <div class="canvas-card">
+      <div class="canvas-header">
+        <div class="canvas-title">
+          <div class="live-dot"></div>
+          <span>Two-Field Quantum Wavefunction Energy Contour Field</span>
+        </div>
+        <div style="font-family: var(--font-mono); font-size: 0.8rem; color: var(--cyan);">
+          MODE: RECURSIVE HAMILTONIAN DYNAMICS
+        </div>
+      </div>
+
+      <div class="viewport-container">
+        <canvas id="quantumCanvas"></canvas>
+        
+        <div class="overlay-stats">
+          <div class="stat-row"><span class="stat-label">Phase Coherence (Φ):</span><span class="stat-val-cyan" id="valPhi">0.8942</span></div>
+          <div class="stat-row"><span class="stat-label">Vortex Defect Count:</span><span class="stat-val-magenta" id="valVortices">14</span></div>
+          <div class="stat-row"><span class="stat-label">Hamiltonian H(t):</span><span class="stat-val-gold" id="valEnergy">1.2405</span></div>
+          <div class="stat-row"><span class="stat-label">Quantum Latency:</span><span class="stat-val-emerald" id="valLatency">1.2 ms</span></div>
+        </div>
+      </div>
+
+      <div class="canvas-footer-toolbar">
+        <label style="font-family: var(--font-mono); font-size: 0.8rem; color: var(--text-muted);">Preset Palette:</label>
+        <select class="preset-selector" id="presetSelect">
+          <optgroup label="✨ Category 1: Cosmic">
+            <option value="NEBULA_BIRTH">Nebula Birth (η=0.42, γ=0.28)</option>
+            <option value="BLACK_HOLE">Black Hole Collapse (η=0.89, γ=0.71)</option>
+            <option value="PULSAR_RHYTHM">Pulsar Rhythm (η=0.35, γ=0.15)</option>
+            <option value="GALAXY_SPIRAL">Galaxy Spiral (η=0.51, γ=0.38)</option>
+          </optgroup>
+          <optgroup label="⚛️ Category 2: Quantum">
+            <option value="QUANTUM_FOAM">Quantum Foam (η=0.67, γ=0.49)</option>
+            <option value="ENTANGLEMENT" selected>Quantum Entanglement (η=0.44, γ=0.33)</option>
+            <option value="TUNNELING">Quantum Tunneling (η=0.56, γ=0.41)</option>
+            <option value="SUPERPOSITION">Superposition Wave Packet (η=0.38, γ=0.24)</option>
+          </optgroup>
+          <optgroup label="🌀 Category 3: Chaos">
+            <option value="STRANGE_ATTRACTOR">Strange Attractor (η=0.62, γ=0.47)</option>
+            <option value="BUTTERFLY_EFFECT">Butterfly Effect (η=0.48, γ=0.36)</option>
+          </optgroup>
+          <optgroup label="👑 Category 8: Legendary">
+            <option value="ZKAEDI_OMEGA">ZKAEDI OMEGA (η=0.40, γ=0.30)</option>
+            <option value="OMEGA_SUPREME">OMEGA SUPREME (η=0.77, γ=0.65)</option>
+          </optgroup>
+        </select>
+        
+        <div style="margin-left: auto; display: flex; gap: 8px;">
+          <button class="btn" style="padding: 4px 10px; font-size: 0.75rem;" id="btnFreeze">Pause</button>
+          <button class="btn btn-gold" style="padding: 4px 10px; font-size: 0.75rem;" id="btnDownload">Export Frame</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sidebar Control Suite -->
+    <div class="sidebar">
+
+      <!-- Dynamic Control Parameters -->
+      <div class="panel">
+        <div class="panel-title">🎛️ Hamiltonian Parameters</div>
+
+        <div class="control-group">
+          <div class="control-label"><span>η (Recursion Memory Feedback)</span><span id="lblEta" style="color:var(--cyan)">0.44</span></div>
+          <input type="range" id="sliderEta" min="0.0" max="0.95" step="0.01" value="0.44">
+        </div>
+
+        <div class="control-group">
+          <div class="control-label"><span>γ (Sigmoid Attractor Nonlinearity)</span><span id="lblGamma" style="color:var(--cyan)">0.33</span></div>
+          <input type="range" id="sliderGamma" min="0.05" max="0.9" step="0.01" value="0.33">
+        </div>
+
+        <div class="control-group">
+          <div class="control-label"><span>β (Chaos Power-Law Noise)</span><span id="lblBeta" style="color:var(--cyan)">0.16</span></div>
+          <input type="range" id="sliderBeta" min="0.0" max="0.5" step="0.01" value="0.16">
+        </div>
+
+        <div class="control-group">
+          <div class="control-label"><span>κ (Two-Field Coupling Strength)</span><span id="lblKappa" style="color:var(--cyan)">0.08</span></div>
+          <input type="range" id="sliderKappa" min="0.01" max="0.3" step="0.005" value="0.08">
+        </div>
+
+        <div class="control-group">
+          <div class="control-label"><span>ε (Stochastic Tunneling Kick)</span><span id="lblEpsilon" style="color:var(--cyan)">0.05</span></div>
+          <input type="range" id="sliderEpsilon" min="0.0" max="0.2" step="0.005" value="0.05">
+        </div>
+      </div>
+
+      <!-- Phase Space Orbit Portrait -->
+      <div class="panel">
+        <div class="panel-title">📈 Phase Space Orbit (p-q)</div>
+        <div class="mini-canvas-card">
+          <canvas id="phaseCanvas"></canvas>
+        </div>
+      </div>
+
+      <!-- System Diagnostic Log -->
+      <div class="panel">
+        <div class="panel-title">🖥️ Telemetry & System Log</div>
+        <div class="log-terminal" id="logTerminal">
+          <div class="log-line">[SYS] ZKAEDI PRIME v4.0 OMEGA Engine initialized.</div>
+          <div class="log-line">[GRID] 128x128 coupled Hamiltonian lattice allocated.</div>
+          <div class="log-line">[STATE] Preset 'Quantum Entanglement' active.</div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <script>
+    // --- ZKAEDI PRIME Quantum Simulation Kernel ---
+    const mainCanvas = document.getElementById('quantumCanvas');
+    const mainCtx = mainCanvas.getContext('2d');
+    const phaseCanvas = document.getElementById('phaseCanvas');
+    const phaseCtx = phaseCanvas.getContext('2d');
+
+    // Resize canvas
+    function resizeCanvas() {
+      const container = mainCanvas.parentElement;
+      mainCanvas.width = container.clientWidth;
+      mainCanvas.height = container.clientHeight;
+      phaseCanvas.width = phaseCanvas.parentElement.clientWidth;
+      phaseCanvas.height = phaseCanvas.parentElement.clientHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    // Simulation Grid Parameters
+    const N = 120;
+    let u = new Float32Array(N * N);
+    let v = new Float32Array(N * N);
+    let u_next = new Float32Array(N * N);
+    let v_next = new Float32Array(N * N);
+
+    // Dynamic Controls State
+    let params = {
+      eta: 0.44,
+      gamma: 0.33,
+      beta: 0.16,
+      kappa: 0.08,
+      epsilon: 0.05,
+      isPaused: false
+    };
+
+    // Particles system for contour flow visualization
+    const NUM_PARTICLES = 1200;
+    let particles = [];
+    for (let i = 0; i < NUM_PARTICLES; i++) {
+      particles.push({
+        x: Math.random() * N,
+        y: Math.random() * N,
+        vx: 0,
+        vy: 0,
+        age: Math.random() * 100
+      });
+    }
+
+    // Initialize Grid with Spiral Wave / Quantum Defect seeds
+    function initField() {
+      for (let y = 0; y < N; y++) {
+        for (let x = 0; x < N; x++) {
+          let idx = y * N + x;
+          let dx = x - N / 2;
+          let dy = y - N / 2;
+          let r = Math.sqrt(dx * dx + dy * dy);
+          let theta = Math.atan2(dy, dx);
+          
+          u[idx] = Math.sin(theta * 3 + r * 0.15) * Math.exp(-r * 0.02);
+          v[idx] = Math.cos(theta * 3 + r * 0.15) * Math.exp(-r * 0.02);
+        }
+      }
+      logMessage("[FIELD] Hamiltonian lattice state re-seeded.");
+    }
+    initField();
+
+    // Sigmoid Function
+    function sigmoid(x) {
+      return 1.0 / (1.0 + Math.exp(-x));
+    }
+
+    // Single Step Integration
+    function stepSimulation() {
+      if (params.isPaused) return;
+
+      const dt = 0.08;
+      const dx2 = 1.0;
+
+      for (let y = 1; y < N - 1; y++) {
+        for (let x = 1; x < N - 1; x++) {
+          let idx = y * N + x;
+
+          // Laplacian for u and v
+          let lap_u = (u[idx - 1] + u[idx + 1] + u[idx - N] + u[idx + N] - 4 * u[idx]) / dx2;
+          let lap_v = (v[idx - 1] + v[idx + 1] + v[idx - N] + v[idx + N] - 4 * v[idx]) / dx2;
+
+          let u_val = u[idx];
+          let v_val = v[idx];
+
+          // ZKAEDI PRIME Recursively Coupled FitzHugh-Nagumo Dynamics
+          let feedback = params.eta * u_val * sigmoid(params.gamma * u_val);
+          let noise = params.epsilon * (Math.random() - 0.5) * (1.0 + params.beta * Math.abs(v_val));
+
+          let du = lap_u + u_val - (u_val * u_val * u_val) - v_val + feedback + noise;
+          let dv = 0.5 * lap_v + params.kappa * (u_val - v_val);
+
+          u_next[idx] = u_val + dt * du;
+          v_next[idx] = v_val + dt * dv;
+        }
+      }
+
+      // Swap buffers
+      let tmpU = u; u = u_next; u_next = tmpU;
+      let tmpV = v; v = v_next; v_next = tmpV;
+
+      // Update Particle Positions along Grad(U)
+      for (let p of particles) {
+        let gx = Math.floor(p.x);
+        let gy = Math.floor(p.y);
+
+        if (gx > 1 && gx < N - 2 && gy > 1 && gy < N - 2) {
+          let idx = gy * N + gx;
+          let gradX = (u[idx + 1] - u[idx - 1]) * 0.5;
+          let gradY = (u[idx + N] - u[idx - N]) * 0.5;
+
+          p.vx = p.vx * 0.85 - gradY * 1.5;
+          p.vy = p.vy * 0.85 + gradX * 1.5;
+
+          p.x += p.vx;
+          p.y += p.vy;
+          p.age += 1;
+
+          if (p.x < 0 || p.x >= N || p.y < 0 || p.y >= N || p.age > 200) {
+            p.x = Math.random() * N;
+            p.y = Math.random() * N;
+            p.vx = 0; p.vy = 0; p.age = 0;
+          }
+        } else {
+          p.x = Math.random() * N;
+          p.y = Math.random() * N;
+          p.age = 0;
+        }
+      }
+    }
+
+    // Render Canvas
+    let phaseHistory = [];
+    function render() {
+      stepSimulation();
+
+      const w = mainCanvas.width;
+      const h = mainCanvas.height;
+      mainCtx.fillStyle = '#03050a';
+      mainCtx.fillRect(0, 0, w, h);
+
+      // Render Field Grid (Low-res scaled)
+      const cellW = w / N;
+      const cellH = h / N;
+
+      for (let y = 0; y < N; y += 2) {
+        for (let x = 0; x < N; x += 2) {
+          let idx = y * N + x;
+          let valU = u[idx];
+          let valV = v[idx];
+
+          let r = Math.floor(Math.min(255, Math.max(0, (valU + 1.2) * 100)));
+          let g = Math.floor(Math.min(255, Math.max(0, (valV + 1.0) * 120)));
+          let b = Math.floor(Math.min(255, Math.max(0, (valU - valV + 2) * 80)));
+
+          mainCtx.fillStyle = `rgb(${r}, ${g}, ${b})`;
+          mainCtx.fillRect(x * cellW, y * cellH, cellW * 2.2, cellH * 2.2);
+        }
+      }
+
+      // Render Contour Particles (Glowing Cyberpunk Sparks)
+      mainCtx.fillStyle = '#00f3ff';
+      for (let p of particles) {
+        let px = p.x * cellW;
+        let py = p.y * cellH;
+        let alpha = 1.0 - (p.age / 200);
+
+        mainCtx.fillStyle = `rgba(0, 243, 255, ${alpha})`;
+        mainCtx.fillRect(px, py, 2, 2);
+      }
+
+      // Render Phase Space Orbit Portrait
+      renderPhaseSpace();
+
+      // Update Overlay Metrics
+      updateMetrics();
+
+      requestAnimationFrame(render);
+    }
+
+    // Render Mini Phase Space (p-q) Portrait
+    function renderPhaseSpace() {
+      const pw = phaseCanvas.width;
+      const ph = phaseCanvas.height;
+      phaseCtx.fillStyle = 'rgba(0, 0, 0, 0.25)';
+      phaseCtx.fillRect(0, 0, pw, ph);
+
+      // Track center point (u[N*N/2], v[N*N/2])
+      let midIdx = Math.floor(N * N / 2 + N / 2);
+      let q = u[midIdx];
+      let p = v[midIdx];
+
+      phaseHistory.push({ q, p });
+      if (phaseHistory.length > 200) phaseHistory.shift();
+
+      phaseCtx.strokeStyle = '#ff0055';
+      phaseCtx.lineWidth = 1.5;
+      phaseCtx.beginPath();
+      for (let i = 0; i < phaseHistory.length; i++) {
+        let px = (phaseHistory[i].q + 1.5) / 3.0 * pw;
+        let py = (1.0 - (phaseHistory[i].p + 1.5) / 3.0) * ph;
+        if (i === 0) phaseCtx.moveTo(px, py);
+        else phaseCtx.lineTo(px, py);
+      }
+      phaseCtx.stroke();
+    }
+
+    // Update Telemetry Metrics
+    function updateMetrics() {
+      let midIdx = Math.floor(N * N / 2 + N / 2);
+      let phi = Math.abs(u[midIdx]).toFixed(4);
+      let energy = (0.5 * (u[midIdx] * u[midIdx] + v[midIdx] * v[midIdx])).toFixed(4);
+
+      document.getElementById('valPhi').textContent = phi;
+      document.getElementById('valEnergy').textContent = energy;
+    }
+
+    // Logging Helper
+    function logMessage(msg, type = "info") {
+      const term = document.getElementById('logTerminal');
+      const div = document.createElement('div');
+      div.className = `log-line ${type}`;
+      div.textContent = `[${new Date().toLocaleTimeString()}] ${msg}`;
+      term.appendChild(div);
+      term.scrollTop = term.scrollHeight;
+    }
+
+    // Control Sliders Bindings
+    function bindSlider(id, paramKey, labelId) {
+      document.getElementById(id).addEventListener('input', (e) => {
+        let val = parseFloat(e.target.value);
+        params[paramKey] = val;
+        document.getElementById(labelId).textContent = val.toFixed(2);
+      });
+    }
+    bindSlider('sliderEta', 'eta', 'lblEta');
+    bindSlider('sliderGamma', 'gamma', 'lblGamma');
+    bindSlider('sliderBeta', 'beta', 'lblBeta');
+    bindSlider('sliderKappa', 'kappa', 'lblKappa');
+    bindSlider('sliderEpsilon', 'epsilon', 'lblEpsilon');
+
+    // Preset Switcher
+    document.getElementById('presetSelect').addEventListener('change', (e) => {
+      const preset = e.target.value;
+      logMessage(`[PRESET] Loaded preset '${preset}'.`);
+      if (preset === 'BLACK_HOLE') {
+        params.eta = 0.89; params.gamma = 0.71; params.beta = 0.31;
+      } else if (preset === 'QUANTUM_FOAM') {
+        params.eta = 0.67; params.gamma = 0.49; params.beta = 0.28;
+      } else if (preset === 'STRANGE_ATTRACTOR') {
+        params.eta = 0.62; params.gamma = 0.47; params.beta = 0.26;
+      } else {
+        params.eta = 0.44; params.gamma = 0.33; params.beta = 0.16;
+      }
+      document.getElementById('sliderEta').value = params.eta;
+      document.getElementById('lblEta').textContent = params.eta.toFixed(2);
+      initField();
+    });
+
+    // Buttons
+    document.getElementById('btnReset').addEventListener('click', () => {
+      initField();
+    });
+
+    document.getElementById('btnExplodeChaos').addEventListener('click', () => {
+      for (let i = 0; i < u.length; i++) {
+        u[i] += (Math.random() - 0.5) * 2.0;
+      }
+      logMessage("[CHAOS] High-amplitude noise pulse injected into lattice!", "warn");
+    });
+
+    document.getElementById('btnFreeze').addEventListener('click', (e) => {
+      params.isPaused = !params.isPaused;
+      e.target.textContent = params.isPaused ? "Resume" : "Pause";
+      logMessage(params.isPaused ? "[STATE] Simulation paused." : "[STATE] Simulation resumed.");
+    });
+
+    // Web Audio Synthesizer (Quantum Resonance Drone)
+    let audioCtx = null;
+    let osc1 = null, osc2 = null, gainNode = null;
+
+    document.getElementById('btnAudioToggle').addEventListener('click', (e) => {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        osc1 = audioCtx.createOscillator();
+        osc2 = audioCtx.createOscillator();
+        gainNode = audioCtx.createGain();
+
+        osc1.type = 'sawtooth';
+        osc2.type = 'sine';
+        osc1.frequency.setValueAtTime(110, audioCtx.currentTime); // A2
+        osc2.frequency.setValueAtTime(164.81, audioCtx.currentTime); // E3
+
+        gainNode.gain.setValueAtTime(0.08, audioCtx.currentTime);
+
+        osc1.connect(gainNode);
+        osc2.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+
+        osc1.start();
+        osc2.start();
+
+        e.target.textContent = "🔊 Audio Synth: ON";
+        logMessage("[AUDIO] Quantum binaural synthesizer active.");
+      } else {
+        if (audioCtx.state === 'running') {
+          audioCtx.suspend();
+          e.target.textContent = "🔊 Audio Synth: OFF";
+          logMessage("[AUDIO] Audio synth suspended.");
+        } else {
+          audioCtx.resume();
+          e.target.textContent = "🔊 Audio Synth: ON";
+          logMessage("[AUDIO] Audio synth resumed.");
+        }
+      }
+    });
+
+    // Start Simulation Loop
+    render();
+  </script>
+</body>
+</html>

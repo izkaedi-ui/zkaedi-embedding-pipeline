@@ -13,7 +13,8 @@ import time
 import asyncio
 import threading
 import multiprocessing
-from concurrent.futures import ThreadPoolExecutor, ProcessPoolExecutor
+from concurrent.futures import ThreadPoolExecutor
+from pathos.pools import ProcessPool
 from functools import lru_cache, wraps
 import numpy as np
 from typing import Dict, List, Any, Optional, Callable, Union
@@ -194,7 +195,7 @@ class ParallelProcessor:
     def __init__(self, config: OptimizationConfig):
         self.config = config
         self.thread_pool = ThreadPoolExecutor(max_workers=config.max_workers)
-        self.process_pool = ProcessPoolExecutor(max_workers=config.max_workers) if config.use_process_pool else None
+        self.process_pool = ProcessPool(nodes=config.max_workers) if config.use_process_pool else None
         
     def parallel_map(self, func: Callable, items: List[Any], use_processes: bool = False) -> List[Any]:
         """Execute function in parallel across items."""
@@ -206,11 +207,10 @@ class ParallelProcessor:
     def parallel_execute(self, tasks: List[Callable]) -> List[Any]:
         """Execute multiple tasks in parallel."""
         if self.process_pool:
-            futures = [self.process_pool.submit(task) for task in tasks]
+            return list(self.process_pool.map(lambda f: f(), tasks))
         else:
             futures = [self.thread_pool.submit(task) for task in tasks]
-            
-        return [future.result() for future in futures]
+            return [future.result() for future in futures]
         
     def chunked_parallel_map(self, func: Callable, items: List[Any], chunk_size: int = None) -> List[Any]:
         """Execute function in parallel with chunking."""
@@ -341,22 +341,14 @@ class HardeningFortifier:
         def decorator(func):
             @wraps(func)
             def wrapper(*args, **kwargs):
-                import signal
+                import concurrent.futures
                 
-                def timeout_handler(signum, frame):
-                    raise TimeoutError(f"Function {func.__name__} timed out after {timeout_seconds} seconds")
-                
-                # Set timeout
-                old_handler = signal.signal(signal.SIGALRM, timeout_handler)
-                signal.alarm(int(timeout_seconds))
-                
-                try:
-                    result = func(*args, **kwargs)
-                    return result
-                finally:
-                    # Restore handler
-                    signal.alarm(0)
-                    signal.signal(signal.SIGALRM, old_handler)
+                with concurrent.futures.ThreadPoolExecutor(max_workers=1) as executor:
+                    future = executor.submit(func, *args, **kwargs)
+                    try:
+                        return future.result(timeout=timeout_seconds)
+                    except concurrent.futures.TimeoutError:
+                        raise TimeoutError(f"Function {func.__name__} timed out after {timeout_seconds} seconds")
             return wrapper
         return decorator
         

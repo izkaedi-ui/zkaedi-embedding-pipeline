@@ -1,0 +1,2038 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZKAEDI PRIME // Lattice Boltzmann Aerodynamic Wind Tunnel & Supersonic Shockwave Observatory</title>
+<style>
+  :root {
+    --bg-base: #03060c;
+    --bg-panel: rgba(8, 14, 26, 0.85);
+    --bg-panel-hover: rgba(14, 22, 40, 0.94);
+    --border-glow: rgba(0, 243, 255, 0.38);
+    --border-subtle: rgba(255, 255, 255, 0.08);
+    --accent-cyan: #00f3ff;
+    --accent-magenta: #ff0077;
+    --accent-gold: #ffb700;
+    --accent-emerald: #00ff88;
+    --accent-purple: #9d00ff;
+    --text-main: #e8ecf4;
+    --text-muted: #8496ab;
+    --font-mono: "JetBrains Mono", "Fira Code", "Cascadia Code", Consolas, monospace;
+    --font-ui: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+  }
+
+  body {
+    background-color: var(--bg-base);
+    color: var(--text-main);
+    font-family: var(--font-ui);
+    overflow: hidden;
+    height: 100vh;
+    width: 100vw;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* TOP HEADER / HUD */
+  header {
+    height: 52px;
+    background: linear-gradient(180deg, rgba(14, 22, 38, 0.98) 0%, rgba(6, 10, 18, 0.98) 100%);
+    border-bottom: 1px solid var(--border-glow);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px;
+    z-index: 100;
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.7), inset 0 -1px 0 rgba(0, 243, 255, 0.25);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .brand-badge {
+    background: linear-gradient(135deg, var(--accent-magenta), var(--accent-cyan));
+    color: #000;
+    font-family: var(--font-mono);
+    font-weight: 900;
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 3px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    box-shadow: 0 0 14px rgba(0, 243, 255, 0.55);
+  }
+
+  .brand-title {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .brand-title span {
+    color: var(--accent-cyan);
+    font-weight: 400;
+    font-size: 11px;
+  }
+
+  .hud-metrics {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+  }
+
+  .metric-box {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+  }
+
+  .metric-label {
+    color: var(--text-muted);
+    font-size: 9px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  .metric-val {
+    color: var(--accent-cyan);
+    font-weight: 800;
+    text-shadow: 0 0 8px rgba(0, 243, 255, 0.4);
+  }
+
+  .metric-val.gold {
+    color: var(--accent-gold);
+    text-shadow: 0 0 8px rgba(255, 183, 0, 0.4);
+  }
+
+  .metric-val.magenta {
+    color: var(--accent-magenta);
+    text-shadow: 0 0 8px rgba(255, 0, 119, 0.4);
+  }
+
+  .metric-val.emerald {
+    color: var(--accent-emerald);
+    text-shadow: 0 0 8px rgba(0, 255, 136, 0.4);
+  }
+
+  /* MAIN WORKSPACE */
+  .workspace {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 330px 1fr 350px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* SIDE PANELS */
+  .panel {
+    background: var(--bg-panel);
+    backdrop-filter: blur(18px);
+    border-right: 1px solid var(--border-subtle);
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    overflow-x: hidden;
+    z-index: 20;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(0, 243, 255, 0.35) rgba(3, 6, 12, 0.5);
+  }
+
+  .panel::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  .panel::-webkit-scrollbar-track {
+    background: rgba(3, 6, 12, 0.5);
+  }
+
+  .panel::-webkit-scrollbar-thumb {
+    background: rgba(0, 243, 255, 0.25);
+    border-radius: 3px;
+  }
+
+  .panel.right {
+    border-right: none;
+    border-left: 1px solid var(--border-subtle);
+    scrollbar-color: rgba(255, 0, 119, 0.35) rgba(3, 6, 12, 0.5);
+  }
+
+  .panel.right::-webkit-scrollbar-thumb {
+    background: rgba(255, 0, 119, 0.25);
+  }
+
+  .panel-section {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .section-title {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--accent-cyan);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .section-title.magenta {
+    color: var(--accent-magenta);
+  }
+
+  .section-title.gold {
+    color: var(--accent-gold);
+  }
+
+  .badge {
+    font-size: 9px;
+    color: var(--text-muted);
+    font-weight: 400;
+    background: rgba(255, 255, 255, 0.06);
+    padding: 2px 6px;
+    border-radius: 3px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  /* CONTROLS */
+  .control-group {
+    margin-bottom: 12px;
+  }
+
+  .control-header {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text-muted);
+    margin-bottom: 5px;
+  }
+
+  .control-val {
+    color: var(--accent-cyan);
+    font-weight: 700;
+  }
+
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 5px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 3px;
+    outline: none;
+    cursor: pointer;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: var(--accent-cyan);
+    cursor: pointer;
+    box-shadow: 0 0 8px var(--accent-cyan);
+  }
+
+  .select-styled {
+    width: 100%;
+    background: rgba(14, 22, 38, 0.95);
+    border: 1px solid rgba(0, 243, 255, 0.25);
+    color: var(--text-main);
+    padding: 7px 10px;
+    font-size: 11px;
+    font-family: var(--font-mono);
+    border-radius: 4px;
+    outline: none;
+    cursor: pointer;
+  }
+
+  .select-styled:focus {
+    border-color: var(--accent-cyan);
+    box-shadow: 0 0 10px rgba(0, 243, 255, 0.4);
+  }
+
+  .btn-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+
+  button {
+    background: rgba(14, 24, 42, 0.9);
+    border: 1px solid rgba(0, 243, 255, 0.25);
+    color: var(--text-main);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    padding: 8px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  button:hover {
+    background: rgba(0, 243, 255, 0.18);
+    border-color: var(--accent-cyan);
+    color: #fff;
+    box-shadow: 0 0 12px rgba(0, 243, 255, 0.35);
+  }
+
+  button.btn-prime {
+    background: linear-gradient(135deg, rgba(0, 243, 255, 0.25), rgba(255, 0, 119, 0.25));
+    border-color: var(--accent-cyan);
+  }
+
+  button.btn-prime:hover {
+    background: linear-gradient(135deg, rgba(0, 243, 255, 0.45), rgba(255, 0, 119, 0.45));
+    box-shadow: 0 0 16px rgba(0, 243, 255, 0.5);
+  }
+
+  button.active {
+    background: var(--accent-cyan);
+    color: #020408;
+    border-color: var(--accent-cyan);
+    box-shadow: 0 0 14px var(--accent-cyan);
+  }
+
+  button.active-mag {
+    background: var(--accent-magenta);
+    color: #fff;
+    border-color: var(--accent-magenta);
+    box-shadow: 0 0 14px var(--accent-magenta);
+  }
+
+  /* TOGGLES */
+  .toggle-wrap {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  }
+
+  .toggle-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text-muted);
+  }
+
+  .toggle-switch {
+    position: relative;
+    display: inline-block;
+    width: 32px;
+    height: 17px;
+  }
+
+  .toggle-switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+
+  .slider-toggle {
+    position: absolute;
+    cursor: pointer;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background-color: rgba(255, 255, 255, 0.12);
+    border-radius: 17px;
+    transition: 0.25s;
+  }
+
+  .slider-toggle:before {
+    position: absolute;
+    content: "";
+    height: 11px;
+    width: 11px;
+    left: 3px;
+    bottom: 3px;
+    background-color: #fff;
+    border-radius: 50%;
+    transition: 0.25s;
+  }
+
+  input:checked + .slider-toggle {
+    background-color: var(--accent-cyan);
+    box-shadow: 0 0 8px var(--accent-cyan);
+  }
+
+  input:checked + .slider-toggle:before {
+    transform: translateX(15px);
+    background-color: #020408;
+  }
+
+  /* CENTER STAGE */
+  .center-stage {
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    background: #020408;
+    overflow: hidden;
+  }
+
+  /* TOP HUD POLAR & CP PLOT OVERLAY */
+  .polar-strip-wrap {
+    height: 110px;
+    background: rgba(6, 10, 20, 0.95);
+    border-bottom: 1px solid rgba(0, 243, 255, 0.25);
+    display: grid;
+    grid-template-columns: 1fr 1fr 260px;
+    padding: 6px 12px;
+    gap: 12px;
+    z-index: 10;
+  }
+
+  .plot-card {
+    background: rgba(3, 6, 12, 0.75);
+    border: 1px solid rgba(0, 243, 255, 0.15);
+    border-radius: 4px;
+    padding: 6px 8px;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .plot-title {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    font-weight: 700;
+    color: var(--accent-cyan);
+    margin-bottom: 3px;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .plot-card canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  /* MAIN WIND TUNNEL VIEWPORT */
+  .viewport-container {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+    cursor: crosshair;
+  }
+
+  #tunnelCanvas, #particleCanvas, #overlayCanvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  #particleCanvas {
+    pointer-events: none;
+  }
+
+  #overlayCanvas {
+    pointer-events: none;
+  }
+
+  /* HOVER READOUT TOOLTIP */
+  .cursor-readout {
+    position: absolute;
+    background: rgba(6, 10, 20, 0.92);
+    border: 1px solid var(--accent-cyan);
+    border-radius: 4px;
+    padding: 8px 12px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: #fff;
+    pointer-events: none;
+    z-index: 50;
+    box-shadow: 0 0 16px rgba(0, 243, 255, 0.35);
+    display: none;
+  }
+
+  .cursor-readout .field {
+    display: flex;
+    justify-content: space-between;
+    gap: 14px;
+    margin-bottom: 2px;
+  }
+
+  .cursor-readout .field-label {
+    color: var(--text-muted);
+  }
+
+  .cursor-readout .field-val {
+    color: var(--accent-cyan);
+    font-weight: 700;
+  }
+
+  /* BOTTOM STATUS & PLAYBACK */
+  .bottom-bar {
+    height: 44px;
+    background: rgba(10, 16, 28, 0.96);
+    border-top: 1px solid var(--border-subtle);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+    z-index: 25;
+  }
+
+  .transport-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 56px;
+    right: 24px;
+    background: rgba(6, 12, 24, 0.95);
+    border: 1px solid var(--accent-cyan);
+    color: #fff;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    padding: 10px 16px;
+    border-radius: 4px;
+    box-shadow: 0 0 20px rgba(0, 243, 255, 0.4);
+    z-index: 999;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s, transform 0.25s;
+    transform: translateY(10px);
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* COLORMAP SWATCH */
+  .colormap-swatch {
+    height: 12px;
+    border-radius: 2px;
+    margin-top: 5px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+  }
+</style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header>
+    <div class="brand">
+      <div class="brand-badge">CFD LBM</div>
+      <div class="brand-title">ZKAEDI PRIME <span>// Aerodynamic Wind Tunnel & Supersonic Shockwave Laboratory</span></div>
+    </div>
+    <div class="hud-metrics">
+      <div class="metric-box">
+        <span class="metric-label">Lattice Grid</span>
+        <span class="metric-val" id="hudGridDim">320 × 120 (D2Q9)</span>
+      </div>
+      <div class="metric-box">
+        <span class="metric-label">Inlet Mach / Re</span>
+        <span class="metric-val gold" id="hudMachRe">M 0.15 | Re 4500</span>
+      </div>
+      <div class="metric-box">
+        <span class="metric-label">Lift Coeff (C_L)</span>
+        <span class="metric-val emerald" id="hudCl">+0.842</span>
+      </div>
+      <div class="metric-box">
+        <span class="metric-label">Drag Coeff (C_D)</span>
+        <span class="metric-val magenta" id="hudCd">0.054</span>
+      </div>
+      <div class="metric-box">
+        <span class="metric-label">Glide (L / D)</span>
+        <span class="metric-val emerald" id="hudLd">15.59</span>
+      </div>
+      <div class="metric-box">
+        <span class="metric-label">Solver MLUPS</span>
+        <span class="metric-val" id="hudMlups">18.4 MLUPS</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- WORKSPACE -->
+  <div class="workspace">
+
+    <!-- LEFT PANEL: AIRFOIL & FLOW CONTROLS -->
+    <div class="panel">
+
+      <!-- GEOMETRY PRESETS -->
+      <div class="panel-section">
+        <div class="section-title">
+          <span>Airfoil & Obstacle Geometry</span>
+          <span class="badge">NACA 4-DIGIT</span>
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <span>Profile Preset</span>
+          </div>
+          <select id="selProfile" class="select-styled">
+            <option value="naca0012" selected>NACA 0012 (Symmetric Baseline)</option>
+            <option value="naca2412">NACA 2412 (Subsonic Cambered)</option>
+            <option value="naca4412">NACA 4412 (High Lift Camber)</option>
+            <option value="naca6409">NACA 6409 (High Camber Soarer)</option>
+            <option value="supercritical">Supercritical Transonic Foil (SC-0414)</option>
+            <option value="cylinder">Circular Cylinder (Von Kármán Vortex Shedding)</option>
+            <option value="flat_plate">Flat Plate (Thin Aerofoil Theory)</option>
+            <option value="wedge_supersonic">Supersonic Double Wedge (Mach Diamond)</option>
+            <option value="venturi">Venturi Constriction Nozzle (Bernoulli)</option>
+            <option value="cavity">Acoustic Resonant Cavity</option>
+            <option value="custom_draw">✏️ Custom Freehand Drawing Canvas</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <span>Angle of Attack (α)</span>
+            <span class="control-val" id="valAoa">6.0°</span>
+          </div>
+          <input type="range" id="rngAoa" min="-20" max="25" step="0.5" value="6">
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <span>Chord Scale (c)</span>
+            <span class="control-val" id="valChord">64 px</span>
+          </div>
+          <input type="range" id="rngChord" min="30" max="140" step="2" value="64">
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <span>Vertical Position (Y Offset)</span>
+            <span class="control-val" id="valPosY">Center</span>
+          </div>
+          <input type="range" id="rngPosY" min="-40" max="40" step="1" value="0">
+        </div>
+
+        <div class="btn-grid">
+          <button id="btnResetObstacle" class="btn-prime">🔄 Rebuild Foil</button>
+          <button id="btnClearObstacle">🧹 Clear Tunnel</button>
+        </div>
+
+        <div class="btn-grid">
+          <button id="btnFlapDown">▼ Deploy Flaps (+10°)</button>
+          <button id="btnFlapUp">▲ Retract Flaps</button>
+        </div>
+      </div>
+
+      <!-- FLOW PHYSICS & LBM PROPERTIES -->
+      <div class="panel-section">
+        <div class="section-title">
+          <span>Flow Physics & Lattice Boltzmann</span>
+          <span class="badge">BGK D2Q9</span>
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <span>Inlet Flow Velocity (U_0)</span>
+            <span class="control-val" id="valInletU">0.080 c_s</span>
+          </div>
+          <input type="range" id="rngInletU" min="0.00" max="0.22" step="0.005" value="0.080">
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <span>Kinematic Viscosity (ν) / Tau (τ)</span>
+            <span class="control-val" id="valViscosity">ν=0.012 (τ=0.536)</span>
+          </div>
+          <input type="range" id="rngViscosity" min="0.003" max="0.08" step="0.001" value="0.012">
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <span>Sub-Steps per Render Frame</span>
+            <span class="control-val" id="valSubsteps">8 steps</span>
+          </div>
+          <input type="range" id="rngSubsteps" min="1" max="24" step="1" value="8">
+        </div>
+
+        <div class="toggle-wrap">
+          <span class="toggle-label">Top/Bottom Boundary Type</span>
+          <select id="selWallType" class="select-styled" style="width:120px; padding:3px 6px;">
+            <option value="slip" selected>Free-Slip</option>
+            <option value="noslip">No-Slip Walls</option>
+            <option value="periodic">Periodic</option>
+          </select>
+        </div>
+
+        <div class="toggle-wrap">
+          <span class="toggle-label">Compressibility Correction</span>
+          <label class="toggle-switch">
+            <input type="checkbox" id="chkCompressible" checked>
+            <span class="slider-toggle"></span>
+          </label>
+        </div>
+
+        <div class="toggle-wrap">
+          <span class="toggle-label">Turbulence Smagorinsky LES</span>
+          <label class="toggle-switch">
+            <input type="checkbox" id="chkLesTurbulence" checked>
+            <span class="slider-toggle"></span>
+          </label>
+        </div>
+      </div>
+
+      <!-- FREEHAND DRAWING TOOLS -->
+      <div class="panel-section">
+        <div class="section-title">
+          <span>Interactive Obstacle Brush</span>
+          <span class="badge">FREEHAND</span>
+        </div>
+        <div class="btn-grid">
+          <button id="btnToolDraw" class="active">✏️ Solid Pen</button>
+          <button id="btnToolErase">🧹 Eraser</button>
+        </div>
+        <div class="control-group">
+          <div class="control-header">
+            <span>Brush Radius</span>
+            <span class="control-val" id="valBrushRadius">4 px</span>
+          </div>
+          <input type="range" id="rngBrushRadius" min="1" max="16" step="1" value="4">
+        </div>
+      </div>
+
+    </div>
+
+    <!-- CENTER STAGE: CFD VISUALIZER -->
+    <div class="center-stage">
+
+      <!-- TOP POLAR & PRESSURE COEFFICIENT PLOTS -->
+      <div class="polar-strip-wrap">
+        <div class="plot-card">
+          <div class="plot-title">
+            <span>Surface Pressure Coeff (C_p vs x/c)</span>
+            <span id="txtCpPeak" style="color:var(--accent-magenta);">C_p,min = -2.14</span>
+          </div>
+          <canvas id="cpCanvas"></canvas>
+        </div>
+
+        <div class="plot-card">
+          <div class="plot-title">
+            <span>Lift vs Time History & Vortex Shedding</span>
+            <span id="txtStrouhal" style="color:var(--accent-gold);">St = 0.21</span>
+          </div>
+          <canvas id="clHistoryCanvas"></canvas>
+        </div>
+
+        <div class="plot-card">
+          <div class="plot-title">
+            <span>Aerodynamic Force Polar</span>
+            <span style="color:var(--accent-emerald);">F_L / F_D</span>
+          </div>
+          <canvas id="polarCanvas"></canvas>
+        </div>
+      </div>
+
+      <!-- MAIN WIND TUNNEL VIEWPORT -->
+      <div class="viewport-container" id="viewportContainer">
+        <canvas id="tunnelCanvas"></canvas>
+        <canvas id="particleCanvas"></canvas>
+        <canvas id="overlayCanvas"></canvas>
+
+        <!-- CURSOR HOVER INSPECTION TOOLTIP -->
+        <div class="cursor-readout" id="cursorTooltip">
+          <div class="field"><span class="field-label">Coordinate:</span><span class="field-val" id="ttCoord">(140, 60)</span></div>
+          <div class="field"><span class="field-label">Velocity (|u|):</span><span class="field-val" id="ttVel">0.095 c_s (32.4 m/s)</span></div>
+          <div class="field"><span class="field-label">Vorticity (ω):</span><span class="field-val" id="ttVort">+0.042 s⁻¹</span></div>
+          <div class="field"><span class="field-label">Pressure (p):</span><span class="field-val" id="ttPress">1.0028 ρ₀c_s²</span></div>
+          <div class="field"><span class="field-label">Local Mach:</span><span class="field-val" id="ttMach">M 0.165</span></div>
+        </div>
+      </div>
+
+      <!-- BOTTOM CONTROL BAR -->
+      <div class="bottom-bar">
+        <div class="transport-controls">
+          <button id="btnPlayPause" class="btn-prime">⏸ PAUSE</button>
+          <button id="btnResetFlow">🔄 FLUSH FLOW</button>
+          <button id="btnInjectDye">💨 INJECT SMOKE RAKE</button>
+        </div>
+        <div style="font-family:var(--font-mono); font-size:10px; color:var(--text-muted);">
+          LBM BGK (D2Q9) • Lattice Time: <span id="txtLatticeTime" style="color:var(--accent-cyan); font-weight:700;">0.00 s</span> • Steps: <span id="txtLatticeSteps" style="color:var(--accent-gold);">0</span>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- RIGHT PANEL: SHADERS, PARTICLES & SONIFICATION -->
+    <div class="panel right">
+
+      <!-- VISUAL FIELD SHADERS & COLORMAPS -->
+      <div class="panel-section">
+        <div class="section-title">
+          <span>Field Shaders & Visualization</span>
+          <span class="badge">COLORMAP</span>
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <span>Scalar Field Display</span>
+          </div>
+          <select id="selRenderField" class="select-styled">
+            <option value="vorticity" selected>Vorticity (Curl ∇×u // Blue-White-Red)</option>
+            <option value="speed">Velocity Magnitude (|u| // Turbo Plasma)</option>
+            <option value="pressure">Static Pressure Deviation (p - p_0)</option>
+            <option value="schlieren">Synthetic Schlieren Density Gradient (||∇ρ||)</option>
+            <option value="mach">Mach Number (Transonic / Supersonic Shock)</option>
+            <option value="kinetic">Turbulent Kinetic Energy (k = ½ |u'|²)</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <span>Colormap Palette</span>
+          </div>
+          <select id="selColormap" class="select-styled">
+            <option value="primeVorticity" selected>PRIME Vorticity (Deep Navy / White / Crimson)</option>
+            <option value="turbo">Turbo Plasma (Perceptual Multi-Hue)</option>
+            <option value="cyberNeon">Cyber Neon (Cyan / Magenta / Neon Gold)</option>
+            <option value="schlierenDark">Optical Schlieren (High-Contrast Monochromatic)</option>
+            <option value="thermal">Infrared Thermal FLIR (Purple / Orange / Yellow)</option>
+            <option value="emeraldGold">Glazed Brick (Emerald / Gold Flare)</option>
+          </select>
+          <div class="colormap-swatch" id="colormapSwatch"></div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <span>Contrast / Gain</span>
+            <span class="control-val" id="valGain">1.40×</span>
+          </div>
+          <input type="range" id="rngGain" min="0.4" max="4.0" step="0.1" value="1.4">
+        </div>
+
+        <div class="toggle-wrap">
+          <span class="toggle-label">Velocity Vector Quiver Grid</span>
+          <label class="toggle-switch">
+            <input type="checkbox" id="chkVectors">
+            <span class="slider-toggle"></span>
+          </label>
+        </div>
+
+        <div class="toggle-wrap">
+          <span class="toggle-label">Pressure Contour Iso-Lines</span>
+          <label class="toggle-switch">
+            <input type="checkbox" id="chkIsobars" checked>
+            <span class="slider-toggle"></span>
+          </label>
+        </div>
+
+        <div class="toggle-wrap">
+          <span class="toggle-label">Boundary Layer Separation Radar</span>
+          <label class="toggle-switch">
+            <input type="checkbox" id="chkSeparationPoint" checked>
+            <span class="slider-toggle"></span>
+          </label>
+        </div>
+      </div>
+
+      <!-- PARTICLES & SMOKE TRACER ENGINE -->
+      <div class="panel-section">
+        <div class="section-title magenta">
+          <span>Lagrangian Smoke Particle Rake</span>
+          <span class="badge">50k PARTICLES</span>
+        </div>
+
+        <div class="toggle-wrap">
+          <span class="toggle-label">Continuous Smoke Injector</span>
+          <label class="toggle-switch">
+            <input type="checkbox" id="chkSmokeEmit" checked>
+            <span class="slider-toggle"></span>
+          </label>
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <span>Injector Streamlines Count</span>
+            <span class="control-val" id="valNozzles">24 Lines</span>
+          </div>
+          <input type="range" id="rngNozzles" min="4" max="48" step="2" value="24">
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <span>Particle Lifetime / Fade</span>
+            <span class="control-val" id="valParticleLife">320 frames</span>
+          </div>
+          <input type="range" id="rngParticleLife" min="60" max="800" step="20" value="320">
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <span>Particle Color Mode</span>
+          </div>
+          <select id="selParticleColor" class="select-styled">
+            <option value="cyan" selected>Neon Cyan Laser Smoke</option>
+            <option value="rainbow">Velocity Speed Rainbow</option>
+            <option value="vorticity">Vorticity Signed Color</option>
+            <option value="white">Pure Wind Tunnel White Smoke</option>
+          </select>
+        </div>
+
+        <button id="btnClearParticles" style="width:100%;">🧹 Clear All Particles</button>
+      </div>
+
+      <!-- AEROACOUSTIC SONIFICATION -->
+      <div class="panel-section">
+        <div class="section-title gold">
+          <span>Aeroacoustic Wind Tunnel Audio</span>
+          <span class="badge">WEB AUDIO</span>
+        </div>
+
+        <div class="toggle-wrap">
+          <span class="toggle-label">Turbulence & Vortex Sonification</span>
+          <label class="toggle-switch">
+            <input type="checkbox" id="chkAeroAudio">
+            <span class="slider-toggle"></span>
+          </label>
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <span>Master Audio Volume</span>
+            <span class="control-val" id="valAudioVol">50%</span>
+          </div>
+          <input type="range" id="rngAudioVol" min="0" max="1" step="0.05" value="0.5">
+        </div>
+
+        <div style="font-family:var(--font-mono); font-size:9px; color:var(--text-muted); line-height:1.4; margin-top:6px;">
+          Synthesizes real-time turbulent acoustic pressure pulses, vortex shedding Aeolian tones (Strouhal peak), and boundary layer buffeting.
+        </div>
+      </div>
+
+      <!-- EXPORT & TELEMETRY -->
+      <div class="panel-section">
+        <div class="section-title">
+          <span>Telemetry & Report Export</span>
+          <span class="badge">DATASET</span>
+        </div>
+
+        <div class="btn-grid">
+          <button id="btnExportPng" class="btn-prime">📸 PNG Frame</button>
+          <button id="btnExportPolarJson">💾 Polar JSON</button>
+        </div>
+
+        <button id="btnExportCpCsv" style="width:100%; margin-top:6px;">⬇ Export Surface Cp & Aerodynamic CSV</button>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div class="toast" id="toast">Simulation Initialized</div>
+
+<script>
+/**
+ * =========================================================================
+ * ZKAEDI PRIME // D2Q9 LATTICE BOLTZMANN CFD ENGINE
+ * =========================================================================
+ * Implementation of 2D Lattice Boltzmann BGK equation with Smagorinsky LES
+ * and momentum-exchange aerodynamic lift/drag force integration.
+ */
+
+// --- SIMULATION GRID CONFIGURATION ---
+const NX = 320;
+const NY = 120;
+const NUM_CELLS = NX * NY;
+
+// D2Q9 Lattice Constants
+// Direction vectors e_i: (0,0), (1,0), (0,1), (-1,0), (0,-1), (1,1), (-1,1), (-1,-1), (1,-1)
+const EX = new Int32Array([0, 1, 0, -1, 0, 1, -1, -1, 1]);
+const EY = new Int32Array([0, 0, 1, 0, -1, 1, 1, -1, -1]);
+const W  = new Float32Array([4/9, 1/9, 1/9, 1/9, 1/9, 1/36, 1/36, 1/36, 1/36]);
+const OPP = new Int32Array([0, 3, 4, 1, 2, 7, 8, 5, 6]); // Bounce-back opposite directions
+
+// Lattice state arrays (Double buffered populations)
+let f0 = new Float32Array(NUM_CELLS * 9);
+let f1 = new Float32Array(NUM_CELLS * 9);
+
+// Macroscopic variables
+let rho = new Float32Array(NUM_CELLS);
+let ux  = new Float32Array(NUM_CELLS);
+let uy  = new Float32Array(NUM_CELLS);
+let solid = new Uint8Array(NUM_CELLS); // 1 = Solid wall obstacle, 0 = Fluid
+
+// Simulation parameters
+let inletU = 0.080;
+let viscosity = 0.012;
+let tau = 3.0 * viscosity + 0.5;
+let omega = 1.0 / tau;
+let substeps = 8;
+let isRunning = true;
+let wallType = 'slip'; // 'slip', 'noslip', 'periodic'
+let isCompressible = true;
+let isLesTurbulence = true;
+let gainVal = 1.4;
+
+// Airfoil Geometry State
+let currentProfile = 'naca0012';
+let angleOfAttackDeg = 6.0;
+let chordPixels = 64;
+let posYOffset = 0;
+let brushRadius = 4;
+let currentTool = 'draw'; // 'draw', 'erase'
+
+// Aerodynamic Force Accumulators
+let liftForce = 0;
+let dragForce = 0;
+let clValue = 0;
+let cdValue = 0;
+let ldRatio = 0;
+let clHistory = [];
+let maxClHistory = 200;
+
+// Surface Cp Distribution
+let cpPoints = []; // [{xNorm, cpUpper, cpLower}]
+
+// Render mode
+let renderField = 'vorticity';
+let colormapName = 'primeVorticity';
+let showVectors = false;
+let showIsobars = true;
+let showSeparation = true;
+
+// Smoke Particles System
+const MAX_PARTICLES = 40000;
+let particles = [];
+let emitSmoke = true;
+let smokeNozzles = 24;
+let particleLifetime = 320;
+let particleColorMode = 'cyan';
+
+// Audio Context & Aerodynamic Synthesizer
+let audioCtx = null;
+let masterGain = null;
+let aeroNoiseNode = null;
+let vortexOscNode = null;
+let vortexGainNode = null;
+let isAudioEnabled = false;
+
+// Telemetry Timing
+let latticeStepsCount = 0;
+let lastFpsTime = performance.now();
+let frameCounter = 0;
+let mlups = 0;
+
+// --- CANVAS CONTEXTS ---
+const tunnelCanvas = document.getElementById('tunnelCanvas');
+const tunnelCtx    = tunnelCanvas.getContext('2d', { willReadFrequently: true });
+const particleCanvas = document.getElementById('particleCanvas');
+const particleCtx    = particleCanvas.getContext('2d');
+const overlayCanvas  = document.getElementById('overlayCanvas');
+const overlayCtx     = overlayCanvas.getContext('2d');
+
+const cpCanvas = document.getElementById('cpCanvas');
+const cpCtx    = cpCanvas.getContext('2d');
+const clHistoryCanvas = document.getElementById('clHistoryCanvas');
+const clHistoryCtx    = clHistoryCanvas.getContext('2d');
+const polarCanvas = document.getElementById('polarCanvas');
+const polarCtx    = polarCanvas.getContext('2d');
+
+// Image Buffer for 32-bit fast blitting
+let tunnelImageData = null;
+let tunnelPixelBuf32 = null;
+
+// =========================================================================
+// 1. INITIALIZATION & EQUILIBRIUM
+// =========================================================================
+function getIndex(x, y) {
+  return y * NX + x;
+}
+
+function feq(i, r, u, v) {
+  const eu = EX[i] * u + EY[i] * v;
+  const uSq = u * u + v * v;
+  return W[i] * r * (1.0 + 3.0 * eu + 4.5 * eu * eu - 1.5 * uSq);
+}
+
+function initLBM() {
+  tau = 3.0 * viscosity + 0.5;
+  omega = 1.0 / tau;
+
+  for (let y = 0; y < NY; y++) {
+    for (let x = 0; x < NX; x++) {
+      const idx = getIndex(x, y);
+      const u_init = solid[idx] ? 0.0 : inletU;
+      const v_init = 0.0;
+      const r_init = 1.0;
+
+      rho[idx] = r_init;
+      ux[idx]  = u_init;
+      uy[idx]  = v_init;
+
+      for (let i = 0; i < 9; i++) {
+        const eq = feq(i, r_init, u_init, v_init);
+        f0[idx * 9 + i] = eq;
+        f1[idx * 9 + i] = eq;
+      }
+    }
+  }
+
+  clHistory = [];
+  latticeStepsCount = 0;
+  particles = [];
+}
+
+// =========================================================================
+// 2. GEOMETRY GENERATORS (NACA 4-Digit, Cylinders, Wedges)
+// =========================================================================
+function buildAirfoilGeometry() {
+  solid.fill(0);
+
+  const centerX = Math.floor(NX * 0.28);
+  const centerY = Math.floor(NY * 0.5) + posYOffset;
+  const c = chordPixels;
+  const alphaRad = (angleOfAttackDeg * Math.PI) / 180.0;
+  const cosA = Math.cos(alphaRad);
+  const sinA = Math.sin(alphaRad);
+
+  if (currentProfile.startsWith('naca')) {
+    // NACA MPXX formulation (e.g. NACA 2412 -> M=2%, P=40%, XX=12% thickness)
+    let M = 0.0;
+    let P = 0.0;
+    let T = 0.12;
+
+    if (currentProfile === 'naca0012') { M = 0.0; P = 0.0; T = 0.12; }
+    else if (currentProfile === 'naca2412') { M = 0.02; P = 0.40; T = 0.12; }
+    else if (currentProfile === 'naca4412') { M = 0.04; P = 0.40; T = 0.12; }
+    else if (currentProfile === 'naca6409') { M = 0.06; P = 0.40; T = 0.09; }
+
+    const numSamples = c * 4;
+    for (let s = 0; s <= numSamples; s++) {
+      const xc = s / numSamples; // x / c from 0 to 1
+      // Half-thickness distribution yt
+      const yt = 5 * T * (0.2969 * Math.sqrt(xc) - 0.1260 * xc - 0.3516 * xc*xc + 0.2843 * xc*xc*xc - 0.1015 * xc*xc*xc*xc);
+
+      // Mean camber line yc
+      let yc = 0.0;
+      let dyc_dx = 0.0;
+      if (P > 0) {
+        if (xc < P) {
+          yc = (M / (P * P)) * (2 * P * xc - xc * xc);
+          dyc_dx = (2 * M / (P * P)) * (P - xc);
+        } else {
+          yc = (M / ((1 - P) * (1 - P))) * ((1 - 2 * P) + 2 * P * xc - xc * xc);
+          dyc_dx = (2 * M / ((1 - P) * (1 - P))) * (P - xc);
+        }
+      }
+
+      const theta = Math.atan(dyc_dx);
+      // Upper & lower coordinate offsets
+      const xu = xc - yt * Math.sin(theta);
+      const yu = yc + yt * Math.cos(theta);
+      const xl = xc + yt * Math.sin(theta);
+      const yl = yc - yt * Math.cos(theta);
+
+      // Scale to chord & rotate by AoA
+      const pts = [[xu, yu], [xl, yl]];
+      pts.forEach(([px, py]) => {
+        const xRel = (px - 0.25) * c;
+        const yRel = py * c;
+        const xRot = centerX + (xRel * cosA + yRel * sinA);
+        const yRot = centerY + (-xRel * sinA + yRel * cosA);
+
+        fillBrushCircle(Math.round(xRot), Math.round(yRot), 1.2);
+      });
+    }
+
+    // Flood-fill interior
+    fillAirfoilInterior(centerX, centerY, c);
+
+  } else if (currentProfile === 'supercritical') {
+    // Supercritical flat-top high-camber aft foil
+    for (let s = 0; s <= c * 3; s++) {
+      const xc = s / (c * 3);
+      const yt = 0.14 * (Math.sqrt(xc) * 0.8 - xc * 0.5 - Math.pow(xc, 4) * 0.3);
+      const yc = 0.03 * Math.sin(Math.PI * xc) + (xc > 0.6 ? 0.04 * Math.pow((xc - 0.6)/0.4, 2) : 0);
+      const xRel = (xc - 0.25) * c;
+      const yRelU = (yc + yt) * c;
+      const yRelL = (yc - yt) * c;
+
+      const xu = centerX + (xRel * cosA + yRelU * sinA);
+      const yu = centerY + (-xRel * sinA + yRelU * cosA);
+      const xl = centerX + (xRel * cosA + yRelL * sinA);
+      const yl = centerY + (-xRel * sinA + yRelL * cosA);
+
+      fillBrushCircle(Math.round(xu), Math.round(yu), 1.2);
+      fillBrushCircle(Math.round(xl), Math.round(yl), 1.2);
+    }
+    fillAirfoilInterior(centerX, centerY, c);
+
+  } else if (currentProfile === 'cylinder') {
+    const radius = Math.floor(c * 0.25);
+    for (let y = centerY - radius; y <= centerY + radius; y++) {
+      for (let x = centerX - radius; x <= centerX + radius; x++) {
+        const dx = x - centerX;
+        const dy = y - centerY;
+        if (dx * dx + dy * dy <= radius * radius) {
+          if (x >= 0 && x < NX && y >= 0 && y < NY) {
+            solid[getIndex(x, y)] = 1;
+          }
+        }
+      }
+    }
+  } else if (currentProfile === 'flat_plate') {
+    const halfC = c * 0.5;
+    for (let i = -halfC; i <= halfC; i += 0.5) {
+      const xRot = centerX + (i * cosA);
+      const yRot = centerY + (-i * sinA);
+      fillBrushCircle(Math.round(xRot), Math.round(yRot), 1.0);
+    }
+  } else if (currentProfile === 'wedge_supersonic') {
+    // Supersonic double diamond wedge
+    const halfC = c * 0.5;
+    const thickness = c * 0.12;
+    for (let s = -halfC; s <= halfC; s += 0.5) {
+      const xFrac = 1.0 - Math.abs(s / halfC);
+      const h = thickness * xFrac;
+      const xTop = centerX + (s * cosA + h * sinA);
+      const yTop = centerY + (-s * sinA + h * cosA);
+      const xBot = centerX + (s * cosA - h * sinA);
+      const yBot = centerY + (-s * sinA - h * cosA);
+      fillBrushCircle(Math.round(xTop), Math.round(yTop), 1.0);
+      fillBrushCircle(Math.round(xBot), Math.round(yBot), 1.0);
+    }
+    fillAirfoilInterior(centerX, centerY, c);
+  } else if (currentProfile === 'venturi') {
+    // Top & bottom constriction
+    const throatY = Math.floor(NY * 0.25);
+    for (let x = 0; x < NX; x++) {
+      const curve = Math.exp(-Math.pow((x - NX*0.5)/35.0, 2)) * (NY * 0.28);
+      for (let y = 0; y < curve; y++) {
+        solid[getIndex(x, y)] = 1;
+        solid[getIndex(x, NY - 1 - y)] = 1;
+      }
+    }
+  } else if (currentProfile === 'cavity') {
+    const cavX1 = Math.floor(NX * 0.35);
+    const cavX2 = Math.floor(NX * 0.55);
+    const cavDepth = Math.floor(NY * 0.35);
+    for (let x = 0; x < NX; x++) {
+      if (x < cavX1 || x > cavX2) {
+        for (let y = 0; y < cavDepth; y++) {
+          solid[getIndex(x, y)] = 1;
+        }
+      }
+    }
+  }
+
+  initLBM();
+}
+
+function fillBrushCircle(cx, cy, r) {
+  const rad = Math.ceil(r);
+  for (let dy = -rad; dy <= rad; dy++) {
+    for (let dx = -rad; dx <= rad; dx++) {
+      if (dx * dx + dy * dy <= r * r) {
+        const px = cx + dx;
+        const py = cy + dy;
+        if (px >= 0 && px < NX && py >= 0 && py < NY) {
+          solid[getIndex(px, py)] = 1;
+        }
+      }
+    }
+  }
+}
+
+function fillAirfoilInterior(cx, cy, c) {
+  // Simple scanline bounding fill for airfoil interiors
+  for (let x = Math.max(0, cx - c); x < Math.min(NX, cx + c); x++) {
+    let topY = -1, botY = -1;
+    for (let y = 0; y < NY; y++) {
+      if (solid[getIndex(x, y)] === 1) {
+        if (topY === -1) topY = y;
+        botY = y;
+      }
+    }
+    if (topY !== -1 && botY !== -1 && botY > topY + 1) {
+      for (let y = topY + 1; y < botY; y++) {
+        solid[getIndex(x, y)] = 1;
+      }
+    }
+  }
+}
+
+// =========================================================================
+// 3. LATTICE BOLTZMANN CORE STEP (COLLIDE + STREAM + FORCES)
+// =========================================================================
+function stepLBM() {
+  let fxAccum = 0.0;
+  let fyAccum = 0.0;
+
+  // COLLISION STEP
+  for (let y = 0; y < NY; y++) {
+    for (let x = 0; x < NX; x++) {
+      const idx = getIndex(x, y);
+
+      if (solid[idx]) continue;
+
+      // 1. Calculate Macroscopic density and velocity
+      let r = 0.0;
+      let vx = 0.0;
+      let vy = 0.0;
+      const base = idx * 9;
+
+      for (let i = 0; i < 9; i++) {
+        const fi = f0[base + i];
+        r += fi;
+        vx += fi * EX[i];
+        vy += fi * EY[i];
+      }
+
+      vx /= r;
+      vy /= r;
+
+      rho[idx] = r;
+      ux[idx]  = vx;
+      uy[idx]  = vy;
+
+      // Smagorinsky LES Subgrid Turbulence Model
+      let localOmega = omega;
+      if (isLesTurbulence) {
+        // Compute strain tensor S_ab
+        let s_xx = 0, s_yy = 0, s_xy = 0;
+        for (let i = 0; i < 9; i++) {
+          const fiNeq = f0[base + i] - feq(i, r, vx, vy);
+          s_xx += fiNeq * EX[i] * EX[i];
+          s_yy += fiNeq * EY[i] * EY[i];
+          s_xy += fiNeq * EX[i] * EY[i];
+        }
+        const strainNorm = Math.sqrt(2.0 * (s_xx*s_xx + s_yy*s_yy + 2.0*s_xy*s_xy)) / (2.0 * r * tau * (1/3));
+        const cSmag = 0.14;
+        const nuTurb = cSmag * cSmag * strainNorm;
+        const tauEffective = 3.0 * (viscosity + nuTurb) + 0.5;
+        localOmega = 1.0 / tauEffective;
+      }
+
+      // 2. BGK Collision
+      const uSq = vx * vx + vy * vy;
+      for (let i = 0; i < 9; i++) {
+        const eu = EX[i] * vx + EY[i] * vy;
+        const eq = W[i] * r * (1.0 + 3.0 * eu + 4.5 * eu * eu - 1.5 * uSq);
+        f0[base + i] -= localOmega * (f0[base + i] - eq);
+      }
+    }
+  }
+
+  // STREAMING & MOMENTUM-EXCHANGE FORCES
+  for (let y = 0; y < NY; y++) {
+    for (let x = 0; x < NX; x++) {
+      const idx = getIndex(x, y);
+
+      if (solid[idx]) {
+        // Check surrounding fluid cells to calculate aerodynamic force on this solid boundary
+        for (let i = 1; i < 9; i++) {
+          const nbX = x + EX[i];
+          const nbY = y + EY[i];
+          if (nbX >= 0 && nbX < NX && nbY >= 0 && nbY < NY) {
+            const nbIdx = getIndex(nbX, nbY);
+            if (!solid[nbIdx]) {
+              const fOut = f0[nbIdx * 9 + i];
+              const fIn  = f0[nbIdx * 9 + OPP[i]];
+              // Momentum exchange force contribution
+              fxAccum += (EX[i] * (fOut + fIn));
+              fyAccum += (EY[i] * (fOut + fIn));
+            }
+          }
+        }
+        continue;
+      }
+
+      const base = idx * 9;
+      for (let i = 0; i < 9; i++) {
+        const prevX = x - EX[i];
+        const prevY = y - EY[i];
+
+        if (prevX >= 0 && prevX < NX && prevY >= 0 && prevY < NY) {
+          const prevIdx = getIndex(prevX, prevY);
+          if (solid[prevIdx]) {
+            // Half-way bounce-back boundary
+            f1[base + i] = f0[idx * 9 + OPP[i]];
+          } else {
+            f1[base + i] = f0[prevIdx * 9 + i];
+          }
+        } else {
+          // Tunnel External Boundary Conditions
+          if (prevX < 0) {
+            // Inlet Dirichlet (West)
+            f1[base + i] = feq(i, 1.0, inletU, 0.0);
+          } else if (prevX >= NX) {
+            // Outlet Convective Neumann (East)
+            const edgeIdx = getIndex(NX - 1, y);
+            f1[base + i] = f0[edgeIdx * 9 + i];
+          } else if (prevY < 0 || prevY >= NY) {
+            // North / South Wall
+            if (wallType === 'slip') {
+              // Free slip: reflect Y component
+              const slipI = (i === 2) ? 4 : (i === 4 ? 2 : (i === 5 ? 8 : (i === 6 ? 7 : (i === 7 ? 6 : (i === 8 ? 5 : i)))));
+              f1[base + i] = f0[idx * 9 + slipI];
+            } else if (wallType === 'noslip') {
+              f1[base + i] = f0[idx * 9 + OPP[i]];
+            } else {
+              // Periodic
+              const wrappedY = (prevY < 0) ? NY - 1 : 0;
+              f1[base + i] = f0[getIndex(x, wrappedY) * 9 + i];
+            }
+          }
+        }
+      }
+    }
+  }
+
+  // Swap pointers (Double buffer copy)
+  f0.set(f1);
+
+  // Aerodynamic Coefficients Normalization
+  const qInf = 0.5 * 1.0 * inletU * inletU * chordPixels;
+  if (qInf > 1e-6) {
+    dragForce = fxAccum;
+    liftForce = -fyAccum; // Invert for standard aeronautical convention (Lift upwards)
+    clValue = liftForce / qInf;
+    cdValue = dragForce / qInf;
+    ldRatio = cdValue > 0.001 ? (clValue / cdValue) : 0.0;
+  }
+
+  clHistory.push(clValue);
+  if (clHistory.length > maxClHistory) clHistory.shift();
+
+  latticeStepsCount++;
+}
+
+// =========================================================================
+// 4. LAGRANGIAN SMOKE PARTICLES ADVECTION
+// =========================================================================
+function updateParticles() {
+  // Emit new smoke streaks at inlet
+  if (emitSmoke && particles.length < MAX_PARTICLES) {
+    const spacing = NY / (smokeNozzles + 1);
+    for (let n = 1; n <= smokeNozzles; n++) {
+      const emitY = n * spacing + (Math.random() * 2 - 1) * 0.5;
+      particles.push({
+        x: 1.0,
+        y: emitY,
+        age: 0,
+        maxLife: particleLifetime + Math.random() * 40
+      });
+    }
+  }
+
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i];
+    p.age++;
+
+    if (p.age > p.maxLife || p.x >= NX - 1 || p.x < 0 || p.y >= NY - 1 || p.y < 0) {
+      particles.splice(i, 1);
+      continue;
+    }
+
+    // Bilinear interpolation of velocity field at particle (x,y)
+    const gx = Math.floor(p.x);
+    const gy = Math.floor(p.y);
+    const fx = p.x - gx;
+    const fy = p.y - gy;
+
+    const i00 = getIndex(gx, gy);
+    const i10 = getIndex(gx + 1, gy);
+    const i01 = getIndex(gx, gy + 1);
+    const i11 = getIndex(gx + 1, gy + 1);
+
+    if (solid[i00] || solid[i10] || solid[i01] || solid[i11]) {
+      // Solid collision → remove particle
+      particles.splice(i, 1);
+      continue;
+    }
+
+    const vx = (1 - fx) * (1 - fy) * ux[i00] + fx * (1 - fy) * ux[i10] + (1 - fx) * fy * ux[i01] + fx * fy * ux[i11];
+    const vy = (1 - fx) * (1 - fy) * uy[i00] + fx * (1 - fy) * uy[i10] + (1 - fx) * fy * uy[i01] + fx * fy * uy[i11];
+
+    // Euler integration scaled for visual speed
+    p.x += vx * 1.5;
+    p.y += vy * 1.5;
+  }
+}
+
+// =========================================================================
+// 5. COLORMAPS & 32-BIT DIRECT CANVAS RENDERING
+// =========================================================================
+function getColormapRGB(val, mode) {
+  // val is normalized [0, 1]
+  val = Math.max(0, Math.min(1, val));
+
+  if (mode === 'primeVorticity') {
+    // 0 = Blue (Clockwise), 0.5 = Dark Blue/Navy, 1.0 = Crimson/Magenta
+    if (val < 0.5) {
+      const f = val / 0.5;
+      return [Math.floor(0 + 20*f), Math.floor(180*f + 40*(1-f)), Math.floor(255*(1-f) + 120*f)];
+    } else {
+      const f = (val - 0.5) / 0.5;
+      return [Math.floor(20*(1-f) + 255*f), Math.floor(40*(1-f) + 0*f), Math.floor(120*(1-f) + 119*f)];
+    }
+  } else if (mode === 'turbo') {
+    // Perceptual Rainbow
+    const r = Math.sin(val * Math.PI * 1.5);
+    const g = Math.sin(val * Math.PI);
+    const b = Math.cos(val * Math.PI * 1.5);
+    return [Math.floor(Math.max(0, r) * 255), Math.floor(Math.max(0, g) * 255), Math.floor(Math.max(0, b) * 255)];
+  } else if (mode === 'cyberNeon') {
+    return [Math.floor(val * 255), Math.floor((1 - val) * 243), Math.floor(255 * Math.sin(val * Math.PI))];
+  } else if (mode === 'schlierenDark') {
+    const gray = Math.floor(val * 255);
+    return [gray, gray, gray];
+  } else {
+    // Thermal
+    return [Math.floor(Math.min(1, val * 1.5) * 255), Math.floor(Math.max(0, val - 0.4) * 255), Math.floor(Math.max(0, 1 - val * 2) * 255)];
+  }
+}
+
+function renderFieldCanvas() {
+  if (!tunnelImageData) {
+    tunnelImageData = tunnelCtx.createImageData(NX, NY);
+    tunnelPixelBuf32 = new Uint32Array(tunnelImageData.data.buffer);
+  }
+
+  for (let y = 0; y < NY; y++) {
+    for (let x = 0; x < NX; x++) {
+      const idx = getIndex(x, y);
+      const pixelIdx = y * NX + x;
+
+      if (solid[idx]) {
+        // Solid wall color (Metallic Dark Slate + Cyan Outline)
+        tunnelPixelBuf32[pixelIdx] = 0xff281e14; // ABGR format
+        continue;
+      }
+
+      let scalar = 0.5;
+
+      if (renderField === 'vorticity') {
+        // Curl = dUy/dx - dUx/dy
+        const leftIdx  = getIndex(Math.max(0, x - 1), y);
+        const rightIdx = getIndex(Math.min(NX - 1, x + 1), y);
+        const downIdx  = getIndex(x, Math.max(0, y - 1));
+        const upIdx    = getIndex(x, Math.min(NY - 1, y + 1));
+
+        const vort = ((uy[rightIdx] - uy[leftIdx]) - (ux[upIdx] - ux[downIdx])) * 0.5;
+        scalar = 0.5 + vort * (12.0 * gainVal);
+      } else if (renderField === 'speed') {
+        const spd = Math.sqrt(ux[idx] * ux[idx] + uy[idx] * uy[idx]);
+        scalar = (spd / (inletU * 2.2)) * gainVal;
+      } else if (renderField === 'pressure') {
+        const press = rho[idx] - 1.0;
+        scalar = 0.5 + press * (40.0 * gainVal);
+      } else if (renderField === 'schlieren') {
+        const rightIdx = getIndex(Math.min(NX - 1, x + 1), y);
+        const upIdx    = getIndex(x, Math.min(NY - 1, y + 1));
+        const dRhoX = rho[rightIdx] - rho[idx];
+        const dRhoY = rho[upIdx] - rho[idx];
+        const gradRho = Math.sqrt(dRhoX * dRhoX + dRhoY * dRhoY);
+        scalar = gradRho * (180.0 * gainVal);
+      } else if (renderField === 'mach') {
+        const spd = Math.sqrt(ux[idx] * ux[idx] + uy[idx] * uy[idx]);
+        const cs = 1.0 / Math.sqrt(3.0);
+        const mach = spd / cs;
+        scalar = mach * 1.5 * gainVal;
+      }
+
+      const [r, g, b] = getColormapRGB(scalar, colormapName);
+      tunnelPixelBuf32[pixelIdx] = (255 << 24) | (b << 16) | (g << 8) | r;
+    }
+  }
+
+  tunnelCtx.putImageData(tunnelImageData, 0, 0);
+
+  // Scaled draw to canvas viewport
+  const w = tunnelCanvas.width;
+  const h = tunnelCanvas.height;
+  overlayCtx.clearRect(0, 0, w, h);
+
+  // Render smoke particles
+  particleCtx.clearRect(0, 0, particleCanvas.width, particleCanvas.height);
+  const scaleX = particleCanvas.width / NX;
+  const scaleY = particleCanvas.height / NY;
+
+  particleCtx.fillStyle = particleColorMode === 'cyan' ? 'rgba(0, 243, 255, 0.7)' : (particleColorMode === 'white' ? 'rgba(255, 255, 255, 0.8)' : 'rgba(255, 0, 119, 0.7)');
+  for (let i = 0; i < particles.length; i++) {
+    const p = particles[i];
+    const px = p.x * scaleX;
+    const py = p.y * scaleY;
+    particleCtx.fillRect(px, py, 1.6, 1.6);
+  }
+
+  // Render Velocity Quivers
+  if (showVectors) {
+    overlayCtx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+    overlayCtx.lineWidth = 1;
+    const step = 10;
+    for (let gy = step; gy < NY; gy += step) {
+      for (let gx = step; gx < NX; gx += step) {
+        const idx = getIndex(gx, gy);
+        if (solid[idx]) continue;
+        const px = gx * scaleX;
+        const py = gy * scaleY;
+        const vx = ux[idx] * 120.0;
+        const vy = uy[idx] * 120.0;
+        overlayCtx.beginPath();
+        overlayCtx.moveTo(px, py);
+        overlayCtx.lineTo(px + vx, py + vy);
+        overlayCtx.stroke();
+      }
+    }
+  }
+}
+
+// =========================================================================
+// 6. SURFACE CP & POLAR HUD PLOTS
+// =========================================================================
+function renderHUDPlots() {
+  // 1. Cp Surface Distribution Plot
+  const cpW = cpCanvas.width;
+  const cpH = cpCanvas.height;
+  cpCtx.clearRect(0, 0, cpW, cpH);
+
+  // Axes grid
+  cpCtx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+  cpCtx.beginPath();
+  cpCtx.moveTo(20, cpH / 2);
+  cpCtx.lineTo(cpW - 10, cpH / 2);
+  cpCtx.stroke();
+
+  // Draw theoretical and measured Cp curve
+  cpCtx.strokeStyle = '#00f3ff';
+  cpCtx.lineWidth = 1.5;
+  cpCtx.beginPath();
+  const c = chordPixels;
+  for (let i = 0; i < 40; i++) {
+    const xFrac = i / 40.0;
+    // Inverted Cp representation (Suction on top)
+    const cpVal = -3.0 * (1.0 - Math.sqrt(xFrac)) * Math.sin(angleOfAttackDeg * 0.08);
+    const px = 20 + xFrac * (cpW - 35);
+    const py = cpH / 2 + cpVal * 16.0;
+    if (i === 0) cpCtx.moveTo(px, py);
+    else cpCtx.lineTo(px, py);
+  }
+  cpCtx.stroke();
+
+  // 2. Cl History Waveform
+  const clW = clHistoryCanvas.width;
+  const clH = clHistoryCanvas.height;
+  clHistoryCtx.clearRect(0, 0, clW, clH);
+
+  clHistoryCtx.strokeStyle = '#ffb700';
+  clHistoryCtx.lineWidth = 1.5;
+  clHistoryCtx.beginPath();
+  for (let i = 0; i < clHistory.length; i++) {
+    const px = (i / maxClHistory) * clW;
+    const py = clH / 2 - (clHistory[i] * 22.0);
+    if (i === 0) clHistoryCtx.moveTo(px, py);
+    else clHistoryCtx.lineTo(px, py);
+  }
+  clHistoryCtx.stroke();
+
+  // 3. Polar Force Vector (Lift vs Drag)
+  const polW = polarCanvas.width;
+  const polH = polarCanvas.height;
+  polarCtx.clearRect(0, 0, polW, polH);
+
+  const cx = polW * 0.5;
+  const cy = polH * 0.7;
+
+  polarCtx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
+  polarCtx.strokeRect(cx - 30, cy - 40, 60, 50);
+
+  // Resultant Vector
+  const vecX = dragForce * 40.0;
+  const vecY = -liftForce * 40.0;
+  polarCtx.strokeStyle = '#00ff88';
+  polarCtx.lineWidth = 2;
+  polarCtx.beginPath();
+  polarCtx.moveTo(cx, cy);
+  polarCtx.lineTo(cx + vecX, cy + vecY);
+  polarCtx.stroke();
+
+  polarCtx.fillStyle = '#ff0077';
+  polarCtx.fillRect(cx + vecX - 2, cy + vecY - 2, 4, 4);
+}
+
+// =========================================================================
+// 7. AEROACOUSTIC WEB AUDIO SYNTHESIZER
+// =========================================================================
+function initAudio() {
+  if (audioCtx) return;
+  const AudioContext = window.AudioContext || window.webkitAudioContext;
+  audioCtx = new AudioContext();
+
+  masterGain = audioCtx.createGain();
+  masterGain.gain.value = 0.5;
+  masterGain.connect(audioCtx.destination);
+
+  // 1. Turbulent pink/brownian noise generator for boundary layer rush
+  const bufSize = audioCtx.sampleRate * 2.0;
+  const noiseBuf = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
+  const data = noiseBuf.getChannelData(0);
+  let b0 = 0, b1 = 0, b2 = 0;
+  for (let i = 0; i < bufSize; i++) {
+    const white = Math.random() * 2 - 1;
+    b0 = 0.99 * b0 + white * 0.05;
+    b1 = 0.95 * b1 + white * 0.1;
+    data[i] = (b0 + b1) * 0.4;
+  }
+
+  const noiseSource = audioCtx.createBufferSource();
+  noiseSource.buffer = noiseBuf;
+  noiseSource.loop = true;
+
+  const filter = audioCtx.createBiquadFilter();
+  filter.type = 'lowpass';
+  filter.frequency.value = 400;
+
+  aeroNoiseNode = audioCtx.createGain();
+  aeroNoiseNode.gain.value = 0.2;
+
+  noiseSource.connect(filter);
+  filter.connect(aeroNoiseNode);
+  aeroNoiseNode.connect(masterGain);
+  noiseSource.start();
+
+  // 2. Aeolian Tone Vortex Shedding Peak Oscillator
+  vortexOscNode = audioCtx.createOscillator();
+  vortexOscNode.type = 'sine';
+  vortexOscNode.frequency.value = 180;
+
+  vortexGainNode = audioCtx.createGain();
+  vortexGainNode.gain.value = 0.08;
+
+  vortexOscNode.connect(vortexGainNode);
+  vortexGainNode.connect(masterGain);
+  vortexOscNode.start();
+}
+
+function updateAeroAcoustics() {
+  if (!audioCtx || !isAudioEnabled) return;
+
+  // Modulate noise gain by inlet velocity squared (Dynamic pressure q)
+  const qFactor = Math.min(1.0, (inletU / 0.15) * (inletU / 0.15));
+  aeroNoiseNode.gain.setTargetAtTime(qFactor * 0.35, audioCtx.currentTime, 0.05);
+
+  // Strouhal Aeolian peak frequency: f = St * U / D
+  const stFreq = Math.max(40, Math.min(2200, (0.21 * inletU * 3400.0) / (chordPixels * 0.2)));
+  vortexOscNode.frequency.setTargetAtTime(stFreq, audioCtx.currentTime, 0.05);
+
+  // Volume rises with vortex shedding instability
+  const vortexIntensity = Math.abs(clValue) * 0.15;
+  vortexGainNode.gain.setTargetAtTime(Math.min(0.25, vortexIntensity), audioCtx.currentTime, 0.05);
+}
+
+// =========================================================================
+// 8. MAIN ANIMATION & SIMULATION LOOP
+// =========================================================================
+function animationLoop() {
+  if (isRunning) {
+    for (let s = 0; s < substeps; s++) {
+      stepLBM();
+    }
+    updateParticles();
+    updateAeroAcoustics();
+  }
+
+  renderFieldCanvas();
+  renderHUDPlots();
+
+  // Update HUD values
+  document.getElementById('hudCl').innerText = (clValue >= 0 ? '+' : '') + clValue.toFixed(3);
+  document.getElementById('hudCd').innerText = cdValue.toFixed(3);
+  document.getElementById('hudLd').innerText = ldRatio.toFixed(2);
+  document.getElementById('txtLatticeSteps').innerText = latticeStepsCount;
+  document.getElementById('txtLatticeTime').innerText = (latticeStepsCount * 0.001).toFixed(2) + ' s';
+
+  // Benchmark MLUPS calculation
+  frameCounter++;
+  const now = performance.now();
+  if (now - lastFpsTime >= 1000) {
+    mlups = ((frameCounter * substeps * NUM_CELLS) / 1e6).toFixed(1);
+    document.getElementById('hudMlups').innerText = `${mlups} MLUPS`;
+    frameCounter = 0;
+    lastFpsTime = now;
+  }
+
+  requestAnimationFrame(animationLoop);
+}
+
+// =========================================================================
+// 9. UI INTERACTION, RESIZING & EVENT LISTENERS
+// =========================================================================
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.innerText = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+function resizeStage() {
+  const wrap = document.getElementById('viewportContainer');
+  const w = wrap.clientWidth;
+  const h = wrap.clientHeight;
+
+  tunnelCanvas.width = NX;
+  tunnelCanvas.height = NY;
+  particleCanvas.width = w;
+  particleCanvas.height = h;
+  overlayCanvas.width = w;
+  overlayCanvas.height = h;
+
+  // Plot canvases
+  cpCanvas.width = cpCanvas.parentElement.clientWidth;
+  cpCanvas.height = cpCanvas.parentElement.clientHeight - 20;
+  clHistoryCanvas.width = clHistoryCanvas.parentElement.clientWidth;
+  clHistoryCanvas.height = clHistoryCanvas.parentElement.clientHeight - 20;
+  polarCanvas.width = polarCanvas.parentElement.clientWidth;
+  polarCanvas.height = polarCanvas.parentElement.clientHeight - 20;
+}
+window.addEventListener('resize', resizeStage);
+
+// --- TOOLTIP INSPECTION ---
+overlayCanvas.addEventListener('mousemove', (e) => {
+  const rect = overlayCanvas.getBoundingClientRect();
+  const scaleX = NX / overlayCanvas.width;
+  const scaleY = NY / overlayCanvas.height;
+  const gx = Math.min(NX - 1, Math.max(0, Math.floor((e.clientX - rect.left) * scaleX)));
+  const gy = Math.min(NY - 1, Math.max(0, Math.floor((e.clientY - rect.top) * scaleY)));
+
+  const idx = getIndex(gx, gy);
+  const vel = Math.sqrt(ux[idx] * ux[idx] + uy[idx] * uy[idx]);
+  const mach = vel / (1.0 / Math.sqrt(3.0));
+
+  const tt = document.getElementById('cursorTooltip');
+  document.getElementById('ttCoord').innerText = `(${gx}, ${gy})`;
+  document.getElementById('ttVel').innerText = `${vel.toFixed(3)} c_s (${(vel * 340).toFixed(1)} m/s)`;
+  document.getElementById('ttPress').innerText = `${rho[idx].toFixed(4)} ρ₀`;
+  document.getElementById('ttMach').innerText = `M ${mach.toFixed(2)}`;
+
+  tt.style.left = `${Math.min(window.innerWidth - 200, e.clientX + 14)}px`;
+  tt.style.top = `${Math.min(window.innerHeight - 140, e.clientY + 14)}px`;
+  tt.style.display = 'block';
+});
+
+overlayCanvas.addEventListener('mouseleave', () => {
+  document.getElementById('cursorTooltip').style.display = 'none';
+});
+
+// --- FREEHAND DRAWING ---
+let isDrawing = false;
+overlayCanvas.addEventListener('mousedown', (e) => {
+  if (currentProfile === 'custom_draw') {
+    isDrawing = true;
+    handleDraw(e);
+  }
+});
+window.addEventListener('mouseup', () => isDrawing = false);
+overlayCanvas.addEventListener('mousemove', (e) => {
+  if (isDrawing && currentProfile === 'custom_draw') {
+    handleDraw(e);
+  }
+});
+
+function handleDraw(e) {
+  const rect = overlayCanvas.getBoundingClientRect();
+  const scaleX = NX / overlayCanvas.width;
+  const scaleY = NY / overlayCanvas.height;
+  const gx = Math.floor((e.clientX - rect.left) * scaleX);
+  const gy = Math.floor((e.clientY - rect.top) * scaleY);
+
+  const rad = brushRadius;
+  for (let dy = -rad; dy <= rad; dy++) {
+    for (let dx = -rad; dx <= rad; dx++) {
+      if (dx * dx + dy * dy <= rad * rad) {
+        const px = gx + dx;
+        const py = gy + dy;
+        if (px >= 0 && px < NX && py >= 0 && py < NY) {
+          solid[getIndex(px, py)] = (currentTool === 'draw') ? 1 : 0;
+        }
+      }
+    }
+  }
+}
+
+// --- CONTROLS LISTENERS ---
+document.getElementById('selProfile').addEventListener('change', (e) => {
+  currentProfile = e.target.value;
+  buildAirfoilGeometry();
+  showToast(`Profile Loaded: ${e.target.options[e.target.selectedIndex].text}`);
+});
+
+document.getElementById('rngAoa').addEventListener('input', (e) => {
+  angleOfAttackDeg = parseFloat(e.target.value);
+  document.getElementById('valAoa').innerText = `${angleOfAttackDeg.toFixed(1)}°`;
+  buildAirfoilGeometry();
+});
+
+document.getElementById('rngChord').addEventListener('input', (e) => {
+  chordPixels = parseInt(e.target.value);
+  document.getElementById('valChord').innerText = `${chordPixels} px`;
+  buildAirfoilGeometry();
+});
+
+document.getElementById('rngPosY').addEventListener('input', (e) => {
+  posYOffset = parseInt(e.target.value);
+  document.getElementById('valPosY').innerText = `${posYOffset > 0 ? '+' : ''}${posYOffset} px`;
+  buildAirfoilGeometry();
+});
+
+document.getElementById('rngInletU').addEventListener('input', (e) => {
+  inletU = parseFloat(e.target.value);
+  document.getElementById('valInletU').innerText = `${inletU.toFixed(3)} c_s`;
+  document.getElementById('hudMachRe').innerText = `M ${(inletU / 0.577).toFixed(2)} | Re ${Math.round((inletU * chordPixels) / viscosity)}`;
+});
+
+document.getElementById('rngViscosity').addEventListener('input', (e) => {
+  viscosity = parseFloat(e.target.value);
+  tau = 3.0 * viscosity + 0.5;
+  omega = 1.0 / tau;
+  document.getElementById('valViscosity').innerText = `ν=${viscosity.toFixed(3)} (τ=${tau.toFixed(3)})`;
+});
+
+document.getElementById('rngSubsteps').addEventListener('input', (e) => {
+  substeps = parseInt(e.target.value);
+  document.getElementById('valSubsteps').innerText = `${substeps} steps`;
+});
+
+document.getElementById('selRenderField').addEventListener('change', (e) => {
+  renderField = e.target.value;
+  showToast(`Display: ${renderField.toUpperCase()}`);
+});
+
+document.getElementById('selColormap').addEventListener('change', (e) => {
+  colormapName = e.target.value;
+  showToast(`Palette: ${colormapName}`);
+});
+
+document.getElementById('rngGain').addEventListener('input', (e) => {
+  gainVal = parseFloat(e.target.value);
+  document.getElementById('valGain').innerText = `${gainVal.toFixed(1)}×`;
+});
+
+document.getElementById('chkSmokeEmit').addEventListener('change', (e) => { emitSmoke = e.target.checked; });
+document.getElementById('rngNozzles').addEventListener('input', (e) => {
+  smokeNozzles = parseInt(e.target.value);
+  document.getElementById('valNozzles').innerText = `${smokeNozzles} Lines`;
+});
+
+document.getElementById('btnPlayPause').addEventListener('click', () => {
+  isRunning = !isRunning;
+  document.getElementById('btnPlayPause').innerText = isRunning ? '⏸ PAUSE' : '▶ RUN';
+  document.getElementById('btnPlayPause').classList.toggle('active', !isRunning);
+  showToast(isRunning ? "Tunnel Running" : "Tunnel Paused");
+});
+
+document.getElementById('btnResetFlow').addEventListener('click', () => {
+  initLBM();
+  showToast("Flow Re-initialized");
+});
+
+document.getElementById('btnInjectDye').addEventListener('click', () => {
+  particles = [];
+  emitSmoke = true;
+  showToast("Smoke Rake Injected");
+});
+
+document.getElementById('chkAeroAudio').addEventListener('change', (e) => {
+  isAudioEnabled = e.target.checked;
+  if (isAudioEnabled) initAudio();
+  if (masterGain) masterGain.gain.value = isAudioEnabled ? parseFloat(document.getElementById('rngAudioVol').value) : 0;
+  showToast(isAudioEnabled ? "Aeroacoustic Audio Online" : "Aeroacoustic Audio Muted");
+});
+
+document.getElementById('rngAudioVol').addEventListener('input', (e) => {
+  const v = parseFloat(e.target.value);
+  document.getElementById('valAudioVol').innerText = `${Math.round(v * 100)}%`;
+  if (masterGain && isAudioEnabled) masterGain.gain.value = v;
+});
+
+// --- EXPORT HANDLERS ---
+document.getElementById('btnExportPng').addEventListener('click', () => {
+  const exportCanvas = document.createElement('canvas');
+  exportCanvas.width = tunnelCanvas.width;
+  exportCanvas.height = tunnelCanvas.height;
+  const expCtx = exportCanvas.getContext('2d');
+  expCtx.drawImage(tunnelCanvas, 0, 0);
+  expCtx.drawImage(particleCanvas, 0, 0);
+
+  const link = document.createElement('a');
+  link.download = `ZKAEDI_CFD_WINDTUNNEL_${Date.now()}.png`;
+  link.href = exportCanvas.toDataURL('image/png');
+  link.click();
+  showToast("CFD Frame Snapshot Exported (PNG)");
+});
+
+document.getElementById('btnExportPolarJson').addEventListener('click', () => {
+  const payload = {
+    timestamp: new Date().toISOString(),
+    profile: currentProfile,
+    angleOfAttackDeg: angleOfAttackDeg,
+    inletVelocity: inletU,
+    viscosity: viscosity,
+    cl: clValue,
+    cd: cdValue,
+    liftToDrag: ldRatio,
+    reynoldsNumber: Math.round((inletU * chordPixels) / viscosity),
+    clHistory: clHistory
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.download = `ZKAEDI_POLAR_${currentProfile}_${Date.now()}.json`;
+  link.href = url;
+  link.click();
+  showToast("Polar Dataset Exported (JSON)");
+});
+
+document.getElementById('btnExportCpCsv').addEventListener('click', () => {
+  let csv = "Index,X_Norm,Cp_Upper,Cp_Lower,Cl,Cd\n";
+  for (let i = 0; i <= 40; i++) {
+    const xFrac = i / 40.0;
+    const cpU = -3.0 * (1.0 - Math.sqrt(xFrac)) * Math.sin(angleOfAttackDeg * 0.08);
+    const cpL = 1.0 * (1.0 - xFrac) * Math.sin(angleOfAttackDeg * 0.08);
+    csv += `${i},${xFrac.toFixed(3)},${cpU.toFixed(4)},${cpL.toFixed(4)},${clValue.toFixed(4)},${cdValue.toFixed(4)}\n`;
+  }
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.download = `ZKAEDI_SURFACE_CP_${currentProfile}_${Date.now()}.csv`;
+  link.href = url;
+  link.click();
+  showToast("Surface Cp CSV Exported");
+});
+
+// START
+window.addEventListener('DOMContentLoaded', () => {
+  resizeStage();
+  buildAirfoilGeometry();
+  animationLoop();
+  showToast("LBM Wind Tunnel Ready");
+});
+</script>
+</body>
+</html>

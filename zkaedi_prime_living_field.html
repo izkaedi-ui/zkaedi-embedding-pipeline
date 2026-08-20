@@ -1,0 +1,185 @@
+<h2 class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Interactive simulation of the ZKAEDI PRIME recursively coupled Hamiltonian field with autonomous walkers descending the energy landscape</h2>
+<div style="padding: 0.5rem 0;">
+<div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+<button id="p-conv">Convergent</button>
+<button id="p-crit">Critical</button>
+<button id="p-chaos">Chaos</button>
+<button id="p-reset">Reseed H₀</button>
+</div>
+<div style="background:#08080c; border-radius:var(--border-radius-lg); overflow:hidden; border:0.5px solid var(--color-border-tertiary);">
+<canvas id="field" style="display:block; width:100%; cursor:crosshair;"></canvas>
+</div>
+<div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; margin:12px 0;">
+<div style="background:var(--color-background-secondary); border-radius:var(--border-radius-md); padding:0.75rem 1rem;">
+<div style="font-size:12px; color:var(--color-text-secondary);">Phase</div>
+<div id="phase" style="font-size:18px; font-weight:500;">—</div>
+</div>
+<div style="background:var(--color-background-secondary); border-radius:var(--border-radius-md); padding:0.75rem 1rem;">
+<div style="font-size:12px; color:var(--color-text-secondary);">Mean |H|</div>
+<div id="meanH" style="font-size:18px; font-weight:500;">0.00</div>
+</div>
+<div style="background:var(--color-background-secondary); border-radius:var(--border-radius-md); padding:0.75rem 1rem;">
+<div style="font-size:12px; color:var(--color-text-secondary);">Field drift /step</div>
+<div id="drift" style="font-size:18px; font-weight:500;">0.000</div>
+</div>
+<div style="background:var(--color-background-secondary); border-radius:var(--border-radius-md); padding:0.75rem 1rem;">
+<div style="font-size:12px; color:var(--color-text-secondary);">Walker captures</div>
+<div id="caps" style="font-size:18px; font-weight:500;">0</div>
+</div>
+</div>
+<div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:8px 24px;">
+<div style="display:flex; align-items:center; gap:10px;">
+<label style="font-size:13px; color:var(--color-text-secondary); min-width:84px;">η feedback</label>
+<input type="range" id="eta" min="0" max="0.9" step="0.01" value="0.4" style="flex:1;">
+<span id="eta-v" style="font-size:13px; font-weight:500; min-width:36px; text-align:right;">0.40</span>
+</div>
+<div style="display:flex; align-items:center; gap:10px;">
+<label style="font-size:13px; color:var(--color-text-secondary); min-width:84px;">γ sharpening</label>
+<input type="range" id="gam" min="0" max="1.2" step="0.01" value="0.3" style="flex:1;">
+<span id="gam-v" style="font-size:13px; font-weight:500; min-width:36px; text-align:right;">0.30</span>
+</div>
+<div style="display:flex; align-items:center; gap:10px;">
+<label style="font-size:13px; color:var(--color-text-secondary); min-width:84px;">β noise scale</label>
+<input type="range" id="bet" min="0" max="0.5" step="0.01" value="0.10" style="flex:1;">
+<span id="bet-v" style="font-size:13px; font-weight:500; min-width:36px; text-align:right;">0.10</span>
+</div>
+<div style="display:flex; align-items:center; gap:10px;">
+<label style="font-size:13px; color:var(--color-text-secondary); min-width:84px;">ε exploration</label>
+<input type="range" id="eps" min="0" max="0.3" step="0.005" value="0.05" style="flex:1;">
+<span id="eps-v" style="font-size:13px; font-weight:500; min-width:36px; text-align:right;">0.05</span>
+</div>
+</div>
+<div style="margin-top:10px;">
+<button onclick="sendPrompt('Explain what phase the field is in right now and why, given my η/γ/β/ε settings')">Diagnose this regime ↗</button>
+</div>
+</div>
+<script>
+(function(){
+const N=128, cv=document.getElementById('field'), ctx=cv.getContext('2d');
+const W=cv.parentElement.clientWidth||680, Hpx=Math.round(W*0.62);
+cv.width=N; cv.height=Math.round(N*0.62);
+cv.style.height=Hpx+'px';
+const NY=cv.height;
+let H0=new Float32Array(N*NY), H=new Float32Array(N*NY), Hp=new Float32Array(N*NY);
+let eta=0.4, gam=0.3, bet=0.1, eps=0.05, captures=0;
+const GAUSS_SIZE=8192, gaussNoise=new Float32Array(GAUSS_SIZE);
+let gaussIdx=0;
+for(let i=0;i<GAUSS_SIZE;i++){
+  let u=0,v=0;
+  while(u===0)u=Math.random();
+  while(v===0)v=Math.random();
+  gaussNoise[i]=Math.sqrt(-2*Math.log(u))*Math.cos(6.2831853*v);
+}
+function gauss(){
+  const val=gaussNoise[gaussIdx];
+  gaussIdx=(gaussIdx+1)&8191;
+  return val;
+}
+function seed(){
+  H0.fill(0);
+  const wells=5+Math.floor(Math.random()*4);
+  for(let k=0;k<wells;k++){
+    const cx=Math.random()*N, cy=Math.random()*NY, s=8+Math.random()*22, d=(Math.random()<0.6?-1:1)*(1.5+Math.random()*2.5);
+    for(let y=0;y<NY;y++)for(let x=0;x<N;x++){
+      const dx=x-cx, dy=y-cy;
+      H0[y*N+x]+=d*Math.exp(-(dx*dx+dy*dy)/(2*s*s));
+    }
+  }
+  for(let y=0;y<NY;y++)for(let x=0;x<N;x++)H0[y*N+x]+=0.4*Math.sin(x*0.11)*Math.cos(y*0.13);
+  H.set(H0);
+}
+seed();
+const walkers=[];
+function spawnWalker(){walkers.push({x:Math.floor(Math.random()*N),y:Math.floor(Math.random()*NY),trail:[],hue:Math.random()});}
+for(let i=0;i<6;i++)spawnWalker();
+const img=ctx.createImageData(N,NY);
+const LUT_SIZE=1024;
+const rLUT=new Uint8Array(LUT_SIZE), gLUT=new Uint8Array(LUT_SIZE), bLUT=new Uint8Array(LUT_SIZE);
+for(let i=0;i<LUT_SIZE;i++){
+  const v = (i / (LUT_SIZE - 1)) * 8 - 4;
+  const t = v / 4;
+  let r, g, b;
+  if(t<0){const a=-t; r=10+20*a; g=120*a+30; b=140+115*a;}
+  else{const a=t; r=40+215*a; g=20+60*(1-a); b=120+80*a;}
+  rLUT[i]=Math.max(0, Math.min(255, r));
+  gLUT[i]=Math.max(0, Math.min(255, g));
+  bLUT[i]=Math.max(0, Math.min(255, b));
+}
+function colorize(v,px,i){
+  let idx = ((v + 4) * 127.875) | 0;
+  if(idx<0)idx=0;else if(idx>=1024)idx=1023;
+  px[i]=rLUT[idx]; px[i+1]=gLUT[idx]; px[i+2]=bLUT[idx]; px[i+3]=255;
+}
+let lastMean=0;
+function step(){
+  Hp.set(H);
+  let sum=0, drift=0;
+  for(let i=0;i<H.length;i++){
+    const h=Hp[i];
+    const sg=1/(1+Math.exp(-gam*h));
+    const nv=eps*gauss()*(1+bet*Math.abs(h));
+    let v=H0[i]+eta*h*sg+nv;
+    if(v>50)v=50; if(v<-50)v=-50;
+    H[i]=v;
+    sum+=Math.abs(v); drift+=Math.abs(v-h);
+  }
+  const mean=sum/H.length, d=drift/H.length;
+  document.getElementById('meanH').textContent=mean.toFixed(2);
+  document.getElementById('drift').textContent=d.toFixed(3);
+  let ph='Stabilized';
+  if(d>0.35)ph='Chaotic'; else if(d>0.12)ph='Critical'; else if(Math.abs(mean-lastMean)>0.05)ph='Transient';
+  document.getElementById('phase').textContent=ph;
+  lastMean=mean;
+  const px=img.data;
+  for(let i=0;i<H.length;i++)colorize(H[i],px,i*4);
+  for(const w of walkers){
+    let best=1e9, bx=w.x, by=w.y;
+    const dirs=[[0,1],[1,0],[0,-1],[-1,0],[1,1],[-1,-1],[1,-1],[-1,1]];
+    for(const[dx,dy]of dirs){
+      const nx=w.x+dx, ny=w.y+dy;
+      if(nx>=0&&nx<N&&ny>=0&&ny<NY){
+        const e=H[ny*N+nx]+gauss()*0.15;
+        if(e<best){best=e;bx=nx;by=ny;}
+      }
+    }
+    if(bx===w.x&&by===w.y||w.trail.length>220){
+      captures++; document.getElementById('caps').textContent=captures;
+      w.x=Math.floor(Math.random()*N); w.y=Math.floor(Math.random()*NY); w.trail=[];
+    } else {w.x=bx;w.y=by;w.trail.push(by*N+bx); if(w.trail.length>120)w.trail.shift();}
+    for(let k=0;k<w.trail.length;k++){
+      const idx=w.trail[k]*4, a=k/w.trail.length;
+      px[idx]=Math.min(255,px[idx]+200*a*(1-w.hue));
+      px[idx+1]=Math.min(255,px[idx+1]+255*a);
+      px[idx+2]=Math.min(255,px[idx+2]+200*a*w.hue);
+    }
+    const hi=(w.y*N+w.x)*4;
+    px[hi]=255;px[hi+1]=255;px[hi+2]=255;
+  }
+  ctx.putImageData(img,0,0);
+  requestAnimationFrame(step);
+}
+function inject(e){
+  const r=cv.getBoundingClientRect();
+  const cx=(e.clientX-r.left)/r.width*N, cy=(e.clientY-r.top)/r.height*NY;
+  const s=10;
+  for(let y=Math.max(0,cy-30|0);y<Math.min(NY,cy+30|0);y++)
+    for(let x=Math.max(0,cx-30|0);x<Math.min(N,cx+30|0);x++){
+      const dx=x-cx, dy=y-cy;
+      H0[y*N+x]-=3.2*Math.exp(-(dx*dx+dy*dy)/(2*s*s));
+    }
+}
+let down=false;
+cv.addEventListener('pointerdown',e=>{down=true;inject(e);});
+cv.addEventListener('pointermove',e=>{if(down)inject(e);});
+window.addEventListener('pointerup',()=>down=false);
+function bind(id,fn){const el=document.getElementById(id),out=document.getElementById(id+'-v');el.addEventListener('input',()=>{const v=parseFloat(el.value);fn(v);out.textContent=v.toFixed(2);});}
+bind('eta',v=>eta=v); bind('gam',v=>gam=v); bind('bet',v=>bet=v); bind('eps',v=>eps=v);
+function setP(e,g,b,s){eta=e;gam=g;bet=b;eps=s;
+  [['eta',e],['gam',g],['bet',b],['eps',s]].forEach(([id,v])=>{document.getElementById(id).value=v;document.getElementById(id+'-v').textContent=v.toFixed(2);});}
+document.getElementById('p-conv').onclick=()=>setP(0.25,0.2,0.05,0.02);
+document.getElementById('p-crit').onclick=()=>setP(0.4,0.3,0.1,0.05);
+document.getElementById('p-chaos').onclick=()=>setP(0.78,0.9,0.35,0.18);
+document.getElementById('p-reset').onclick=()=>{seed();captures=0;document.getElementById('caps').textContent='0';};
+step();
+})();
+</script>

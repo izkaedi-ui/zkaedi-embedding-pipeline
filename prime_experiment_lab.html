@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>ZKAEDI PRIME - Experiment Lab</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Inter:wght@400;800&display=swap');
+:root{--c:#00f5ff;--m:#ff00c8;--y:#ffe048;--g:#00ff9f;--r:#ff3860;--b0:#03060d;--b1:#080e1a;--b2:#0d1526;}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{background:var(--b0);color:#c8d8f0;font-family:Inter,sans-serif;display:flex;flex-direction:column}
+#topbar{display:flex;align-items:center;gap:1rem;padding:.6rem 1.1rem;background:var(--b1);border-bottom:1px solid rgba(0,245,255,.15);flex-shrink:0}
+#topbar h1{font-size:.88rem;font-weight:800;background:linear-gradient(120deg,var(--c),var(--m));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+#topbar .sub{font-family:'JetBrains Mono',monospace;font-size:.6rem;color:rgba(0,245,255,.35);margin-left:auto}
+#tabs{display:flex;border-bottom:1px solid rgba(0,245,255,.1);flex-shrink:0;background:var(--b1)}
+.tab{padding:.48rem 1.2rem;font-family:'JetBrains Mono',monospace;font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;border-bottom:2px solid transparent;color:rgba(0,245,255,.4);transition:all .2s}
+.tab:hover{color:var(--c)}.tab.active{color:var(--c);border-bottom-color:var(--c);background:rgba(0,245,255,.04)}
+#pages{flex:1;overflow:hidden;position:relative}
+.page{position:absolute;inset:0;display:none;overflow:auto;padding:.85rem 1rem .9rem}
+.page.active{display:block}
+.panel{background:var(--b1);border:1px solid rgba(0,245,255,.1);border-radius:10px;padding:.85rem .95rem;position:relative;overflow:hidden}
+.panel::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--c),var(--m));border-radius:10px 10px 0 0;opacity:.55}
+h2{font-family:'JetBrains Mono',monospace;font-size:.62rem;letter-spacing:.15em;text-transform:uppercase;color:var(--c);margin-bottom:.65rem;opacity:.8}
+#ab-grid{display:grid;grid-template-columns:1fr 1fr;gap:.85rem;height:100%}
+#ab-grid .panel{display:flex;flex-direction:column}
+canvas.mz{flex:1;display:block;width:100%;border-radius:5px;min-height:0}
+.ctrl-row{display:flex;gap:.65rem;flex-wrap:wrap;margin-top:.45rem;align-items:center}
+.ctrl{display:flex;align-items:center;gap:.35rem}
+.ctrl label{font-family:'JetBrains Mono',monospace;font-size:.63rem;color:rgba(0,245,255,.6);white-space:nowrap}
+.ctrl input[type=range]{width:80px;accent-color:var(--c);cursor:pointer}
+.ctrl .val{font-family:'JetBrains Mono',monospace;font-size:.66rem;color:var(--y);min-width:2.5em}
+.btn{padding:.26rem .75rem;border:1px solid rgba(0,245,255,.3);border-radius:5px;background:rgba(0,245,255,.07);color:var(--c);font-family:'JetBrains Mono',monospace;font-size:.66rem;cursor:pointer;transition:all .2s}
+.btn:hover{background:rgba(0,245,255,.16)}.btn.red{border-color:rgba(255,56,96,.4);color:var(--r);background:rgba(255,56,96,.07)}.btn.red:hover{background:rgba(255,56,96,.18)}
+.status{font-family:'JetBrains Mono',monospace;font-size:.64rem;color:rgba(0,245,255,.45);margin-top:.3rem;min-height:.85em}
+.status.ok{color:var(--g)}.status.fail{color:var(--r)}.status.warn{color:var(--y)}
+.sr{display:flex;gap:.45rem;margin-top:.4rem}
+.sb{flex:1;background:var(--b2);border-radius:6px;padding:.3rem .55rem;border:1px solid rgba(255,255,255,.05);text-align:center}
+.sb .num{font-family:'JetBrains Mono',monospace;font-size:.95rem;font-weight:700}
+.sb .lbl{font-family:'JetBrains Mono',monospace;font-size:.56rem;color:rgba(0,245,255,.4);text-transform:uppercase}
+#bench-layout{display:grid;grid-template-columns:1fr 1fr;gap:.85rem}
+#run-log{height:155px;overflow-y:auto;font-family:'JetBrains Mono',monospace;font-size:.62rem;background:var(--b2);border-radius:6px;padding:.45rem;line-height:1.65;border:1px solid rgba(0,245,255,.06);scrollbar-width:thin}
+#run-log .ok{color:var(--g)}#run-log .fail{color:var(--r)}#run-log .hdr{color:var(--c)}
+#fhn-layout{display:grid;grid-template-columns:1fr 255px;gap:.85rem;height:100%}
+#fhn-layout .panel{display:flex;flex-direction:column}
+#fhn-cv{flex:1;display:block;width:100%;min-height:0;border-radius:5px}
+.dr{display:flex;justify-content:space-between;font-family:'JetBrains Mono',monospace;font-size:.67rem;line-height:1.95}
+.dk{color:rgba(0,245,255,.5)}.dv{color:var(--y)}
+#neg-layout{display:grid;grid-template-columns:1fr 1fr;gap:.85rem;height:calc(100% - 48px)}
+#neg-layout .panel{display:flex;flex-direction:column}
+</style>
+</head>
+<body>
+<div id="topbar"><h1>&#x1F531; ZKAEDI PRIME &mdash; Experiment Lab</h1><div class="sub">corrigendum verified &middot; interactive</div></div>
+<div id="tabs">
+  <div class="tab active" data-page="ab">&#x2694; A/B Race</div>
+  <div class="tab" data-page="bench">&#x1F4CA; Auto-Bench</div>
+  <div class="tab" data-page="fhn">&#x1F300; Mode B FHN</div>
+  <div class="tab" data-page="neg">&#x2620; Neg Control</div>
+</div>
+<div id="pages">
+
+<!-- AB -->
+<div id="page-ab" class="page active">
+  <div id="ab-grid">
+    <div class="panel">
+      <h2 id="ta">Config A &mdash; CANONICAL scar+eps</h2>
+      <canvas class="mz" id="ca"></canvas>
+      <div class="sr">
+        <div class="sb"><div class="num" id="as">0</div><div class="lbl">solved</div></div>
+        <div class="sb"><div class="num" id="al">-</div><div class="lbl">last</div></div>
+        <div class="sb"><div class="num" id="am">-</div><div class="lbl">median</div></div>
+        <div class="sb"><div class="num" id="af">0</div><div class="lbl">fails</div></div>
+      </div>
+      <div class="ctrl-row">
+        <div class="ctrl"><label>kick</label><input type="range" id="ak" min="0" max="5" step=".1" value="2"><span class="val" id="akv">2.0</span></div>
+        <div class="ctrl"><label>eps</label><input type="range" id="ae" min="0" max=".3" step=".005" value=".05"><span class="val" id="aev">.050</span></div>
+        <div class="ctrl"><label>eta</label><input type="range" id="at2" min="0" max="1.2" step=".01" value="0"><span class="val" id="atv">0.00</span></div>
+      </div>
+      <div class="status" id="sa">ready</div>
+    </div>
+    <div class="panel">
+      <h2 id="tb">Config B &mdash; NEG CTRL kick=0 eps=0</h2>
+      <canvas class="mz" id="cb"></canvas>
+      <div class="sr">
+        <div class="sb"><div class="num" id="bs">0</div><div class="lbl">solved</div></div>
+        <div class="sb"><div class="num" id="bl">-</div><div class="lbl">last</div></div>
+        <div class="sb"><div class="num" id="bm">-</div><div class="lbl">median</div></div>
+        <div class="sb"><div class="num" id="bf">0</div><div class="lbl">fails</div></div>
+      </div>
+      <div class="ctrl-row">
+        <div class="ctrl"><label>kick</label><input type="range" id="bk" min="0" max="5" step=".1" value="0"><span class="val" id="bkv">0.0</span></div>
+        <div class="ctrl"><label>eps</label><input type="range" id="be" min="0" max=".3" step=".005" value="0"><span class="val" id="bev">.000</span></div>
+        <div class="ctrl"><label>eta</label><input type="range" id="bt2" min="0" max="1.2" step=".01" value=".4"><span class="val" id="btv">0.40</span></div>
+      </div>
+      <div class="status" id="sb2">ready</div>
+    </div>
+  </div>
+  <div class="ctrl-row" style="margin-top:.65rem;justify-content:center">
+    <button class="btn" id="b1">&#x25B6; Run same maze</button>
+    <button class="btn" id="b2">&#x27F3; Auto 20 trials</button>
+    <button class="btn red" id="b3">&#x25A0; Stop</button>
+    <span style="font-family:'JetBrains Mono',monospace;font-size:.62rem;color:rgba(0,245,255,.3)">SPACE = new race</span>
+  </div>
+</div>
+
+<!-- BENCH -->
+<div id="page-bench" class="page">
+  <div id="bench-layout">
+    <div class="panel"><h2>Benchmark &mdash; 4 configs &times; N trials</h2><canvas id="bcanv" height="295"></canvas>
+      <div class="ctrl-row" style="margin-top:.65rem">
+        <div class="ctrl"><label>trials</label><input type="range" id="bn" min="5" max="60" step="5" value="20"><span class="val" id="bnv">20</span></div>
+        <button class="btn" id="runb">&#x25B6; Run</button>
+        <span class="status" id="bstat"></span>
+      </div>
+    </div>
+    <div class="panel"><h2>Run log</h2><div id="run-log"><span class="hdr">awaiting run...</span></div></div>
+  </div>
+</div>
+
+<!-- FHN -->
+<div id="page-fhn" class="page">
+  <div id="fhn-layout">
+    <div class="panel"><h2>Mode B &mdash; FitzHugh-Nagumo two-field chaos</h2><canvas id="fhn-cv"></canvas></div>
+    <div class="panel" style="display:flex;flex-direction:column;gap:.65rem">
+      <h2>Live diagnostics</h2>
+      <div style="background:var(--b2);border-radius:6px;padding:.55rem;border:1px solid rgba(0,245,255,.06)">
+        <div class="dr"><span class="dk">Lyapunov</span><span class="dv" id="dlya">-</span></div>
+        <div class="dr"><span class="dk">defects</span><span class="dv" id="ddef">-</span></div>
+        <div class="dr"><span class="dk">step</span><span class="dv" id="dstp">-</span></div>
+        <div class="dr"><span class="dk">phase</span><span class="dv" id="dpha">-</span></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:.45rem">
+        <div class="ctrl"><label style="min-width:55px">kappa</label><input type="range" id="fk" min=".05" max=".8" step=".01" value=".4"><span class="val" id="fkv">0.40</span></div>
+        <div class="ctrl"><label style="min-width:55px">eps_fhn</label><input type="range" id="fe" min=".01" max=".15" step=".005" value=".04"><span class="val" id="fev">0.040</span></div>
+        <div class="ctrl"><label style="min-width:55px">sigma</label><input type="range" id="fs" min="0" max=".02" step=".001" value=".001"><span class="val" id="fsv">0.001</span></div>
+        <div class="ctrl"><label style="min-width:55px">dt</label><input type="range" id="fd" min=".02" max=".2" step=".01" value=".1"><span class="val" id="fdv">0.100</span></div>
+      </div>
+      <button class="btn" id="fhreset">&#x21BA; Reinit</button>
+      <div style="font-size:.66rem;color:rgba(255,255,255,.28);line-height:1.8">kappa &lt; 0.1 = stable spirals<br>kappa &ge; 0.3 = chaos (&lambda;&gt;0)<br>defect count oscillation =<br>explore/exploit cycle<br>spectral arrest = true convergence</div>
+    </div>
+  </div>
+</div>
+
+<!-- NEG -->
+<div id="page-neg" class="page">
+  <div id="neg-layout">
+    <div class="panel"><h2>&#x2620; Neg control kick=0 eps=0 (expected 0/N)</h2>
+      <canvas id="ncv" style="flex:1;display:block;width:100%;min-height:0;border-radius:5px"></canvas>
+      <div class="status fail" id="nstat">Agent will thrash in loops forever</div>
+    </div>
+    <div class="panel"><h2>Step count per trial (all FAIL at 2000)</h2>
+      <canvas id="nchart" style="flex:1;display:block;width:100%;min-height:0;border-radius:5px"></canvas>
+      <div style="font-size:.7rem;color:rgba(255,255,255,.28);margin-top:.65rem;line-height:1.8">No scar = no escape mechanism.<br>If this ever solves: <span style="color:var(--r)">physics was tampered with.</span></div>
+    </div>
+  </div>
+  <div class="ctrl-row" style="margin-top:.65rem;justify-content:center">
+    <button class="btn red" id="nrst">&#x21BA; New maze (still 0/N)</button>
+  </div>
+</div>
+
+</div><!-- /pages -->
+<script>
+const $=id=>document.getElementById(id);
+const lerp=(a,b,t)=>a+(b-a)*t;
+const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
+function randn(){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+function sigmoid(x,g){return 1/(1+Math.exp(-g*x));}
+function med(a){if(!a.length)return 0;const s=[...a].sort((x,y)=>x-y),m=Math.floor(s.length/2);return s.length%2?s[m]:(s[m-1]+s[m])/2;}
+function hslc(h,s,l,a=1){return `hsla(${h},${s}%,${l}%,${a})`;}
+
+function buildMaze(n){
+  const vis=new Uint8Array(n*n),walls=new Uint8Array(n*n*2);
+  for(let i=0;i<n*n*2;i++)walls[i]=1;
+  const inB=(r,c)=>r>=0&&r<n&&c>=0&&c<n;
+  vis[0]=1;let rem=n*n-1;
+  while(rem>0){
+    let cur=Math.floor(Math.random()*n*n);if(vis[cur])continue;
+    const walk=[cur];
+    while(!vis[cur]){
+      const d=[[0,1],[0,-1],[1,0],[-1,0]][Math.floor(Math.random()*4)];
+      const nr=Math.floor(cur/n)+d[0],nc=(cur%n)+d[1];if(!inB(nr,nc))continue;
+      const nxt=nr*n+nc,li=walk.indexOf(nxt);
+      if(li>=0){walk.splice(li+1);cur=nxt;continue;}walk.push(nxt);cur=nxt;
+    }
+    for(let i=0;i<walk.length-1;i++){
+      const a=walk[i],b=walk[i+1],ar=Math.floor(a/n),ac=a%n,br=Math.floor(b/n),bc=b%n;
+      if(br===ar&&bc===ac+1)walls[a*2]=0;else if(br===ar&&bc===ac-1)walls[b*2]=0;
+      else if(br===ar+1&&bc===ac)walls[a*2+1]=0;else if(br===ar-1&&bc===ac)walls[b*2+1]=0;
+      if(!vis[walk[i]]){vis[walk[i]]=1;rem--;}
+    }
+  }return walls;
+}
+function nbrs(maze,n,r,c){const nb=[];
+  if(c+1<n&&!maze[(r*n+c)*2])nb.push({r,c:c+1});
+  if(c-1>=0&&!maze[(r*n+c-1)*2])nb.push({r,c:c-1});
+  if(r+1<n&&!maze[(r*n+c)*2+1])nb.push({r:r+1,c});
+  if(r-1>=0&&!maze[((r-1)*n+c)*2+1])nb.push({r:r-1,c});
+  return nb;
+}
+
+class Runner{
+  constructor(cv,n=25){this.cv=cv;this.ctx=cv.getContext('2d');this.N=n;this.kick=2;this.eps=.05;this.eta=0;this.sl=[];this.sc=0;this.fc=0;this.MAX=3000;this.reset();}
+  reset(m){this.maze=m||buildMaze(this.N);this.scar=new Float32Array(this.N*this.N);this.hf=new Float32Array(this.N*this.N);this.r=0;this.c=0;this.gr=this.N-1;this.gc=this.N-1;this.path=[{r:0,c:0}];this.steps=0;this.solved=false;this.failed=false;this.vc=new Uint16Array(this.N*this.N);}
+  step(){
+    if(this.solved||this.failed)return;
+    const ci=this.r*this.N+this.c,h=this.hf[ci],sig=sigmoid(h,.3);
+    this.hf[ci]=h+this.eta*h*sig+this.eps*randn();
+    const nb=nbrs(this.maze,this.N,this.r,this.c);if(!nb.length){this.failed=true;return;}
+    const sc=({r,c})=>(Math.abs(r-this.gr)+Math.abs(c-this.gc))/(2*this.N)+this.scar[r*this.N+c]+this.eps*Math.abs(randn());
+    nb.sort((a,b)=>sc(a)-sc(b));this.scar[ci]+=this.kick;this.r=nb[0].r;this.c=nb[0].c;
+    this.vc[this.r*this.N+this.c]++;this.path.push({r:this.r,c:this.c});this.steps++;
+    if(this.r===this.gr&&this.c===this.gc){this.solved=true;this.sc++;this.sl.push(this.steps);}
+    else if(this.steps>=this.MAX){this.failed=true;this.fc++;}
+  }
+  draw(){
+    const cv=this.cv,ctx=this.ctx,W=cv.clientWidth||400,H=cv.clientHeight||300;
+    if(cv.width!==W)cv.width=W;if(cv.height!==H)cv.height=H;
+    const cw=W/this.N,ch=H/this.N;ctx.fillStyle='#060c18';ctx.fillRect(0,0,W,H);
+    let ms=0;for(let i=0;i<this.N*this.N;i++)if(this.scar[i]>ms)ms=this.scar[i];
+    for(let r=0;r<this.N;r++)for(let c=0;c<this.N;c++){const t=this.scar[r*this.N+c]/Math.max(ms,.001);if(t>.02){ctx.fillStyle=hslc(185,90,40,t*.65);ctx.fillRect(c*cw,r*ch,cw,ch);}}
+    let mv=0;for(let i=0;i<this.N*this.N;i++)if(this.vc[i]>mv)mv=this.vc[i];
+    if(mv>5)for(let r=0;r<this.N;r++)for(let c=0;c<this.N;c++){const t=this.vc[r*this.N+c]/mv;if(t>.3){ctx.fillStyle=hslc(295,90,50,t*.42);ctx.fillRect(c*cw,r*ch,cw,ch);}}
+    ctx.strokeStyle='rgba(180,210,255,.46)';ctx.lineWidth=1;
+    for(let r=0;r<this.N;r++)for(let c=0;c<this.N;c++){const x=c*cw,y=r*ch;
+      if(this.maze[(r*this.N+c)*2]){ctx.beginPath();ctx.moveTo(x+cw,y);ctx.lineTo(x+cw,y+ch);ctx.stroke();}
+      if(this.maze[(r*this.N+c)*2+1]){ctx.beginPath();ctx.moveTo(x,y+ch);ctx.lineTo(x+cw,y+ch);ctx.stroke();}}
+    ctx.strokeStyle='rgba(0,245,255,.42)';ctx.lineWidth=1.5;ctx.strokeRect(0,0,W,H);
+    if(this.path.length>1){ctx.strokeStyle='rgba(0,255,159,.36)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(this.path[0].c*cw+cw/2,this.path[0].r*ch+ch/2);for(let i=1;i<this.path.length;i++)ctx.lineTo(this.path[i].c*cw+cw/2,this.path[i].r*ch+ch/2);ctx.stroke();}
+    ctx.fillStyle='rgba(255,224,72,.88)';ctx.beginPath();ctx.arc(this.gc*cw+cw/2,this.gr*ch+ch/2,cw*.4,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle=this.solved?'#00ff9f':this.failed?'#ff3860':'#ff00c8';
+    ctx.beginPath();ctx.arc(this.c*cw+cw/2,this.r*ch+ch/2,cw*.36,0,Math.PI*2);ctx.fill();
+  }
+}
+
+// TABS
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+  t.classList.add('active');$('page-'+t.dataset.page).classList.add('active');
+}));
+
+// AB RACE
+{
+  const RA=new Runner($('ca')),RB=new Runner($('cb'));
+  RB.kick=0;RB.eps=0;RB.eta=.4;
+  let aid=null,auto=false,atr=0,sm=null;
+  function bind(kid,eid,tid,kv,ev,tv,R,te){
+    function u(){R.kick=+$(kid).value;$(kv).textContent=R.kick.toFixed(1);R.eps=+$(eid).value;$(ev).textContent=R.eps.toFixed(3);R.eta=+$(tid).value;$(tv).textContent=R.eta.toFixed(2);$(te).textContent='Config kick='+R.kick.toFixed(1)+' eps='+R.eps.toFixed(3)+' eta='+R.eta.toFixed(2);}
+    [kid,eid,tid].forEach(id=>$(id).addEventListener('input',u));u();
+  }
+  bind('ak','ae','at2','akv','aev','atv',RA,'ta');
+  bind('bk','be','bt2','bkv','bev','btv',RB,'tb');
+  function ust(R,s,f,l,m,st){
+    $(s).textContent=R.sc;$(f).textContent=R.fc;$(l).textContent=R.steps||'-';$(m).textContent=R.sl.length?Math.round(med(R.sl)):'-';
+    if(R.solved){$(st).className='status ok';$(st).textContent='Solved in '+R.steps;}
+    else if(R.failed){$(st).className='status fail';$(st).textContent='FAIL at '+R.steps;}
+    else{$(st).className='status';$(st).textContent='step '+R.steps;}
+  }
+  function loop(){aid=requestAnimationFrame(loop);for(let i=0;i<4;i++){RA.step();RB.step();}RA.draw();RB.draw();
+    ust(RA,'as','af','al','am','sa');ust(RB,'bs','bf','bl','bm','sb2');
+    if(auto&&(RA.solved||RA.failed)&&(RB.solved||RB.failed)){atr++;if(atr>=20){auto=false;return;}sm=buildMaze(25);RA.reset(sm);RB.reset(sm);}
+  }
+  function go(m){sm=m||buildMaze(25);RA.reset(sm);RB.reset(sm);if(!aid)loop();}
+  $('b1').onclick=()=>{auto=false;go();};$('b2').onclick=()=>{auto=true;atr=0;go();};$('b3').onclick=()=>{auto=false;};
+  document.addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();auto=false;go();}});
+  go();
+}
+
+// BENCHMARK
+{
+  const cfgs=[{n:'Canonical',k:2,e:.05,t:0,col:'#00ff9f'},{n:'Scar only',k:2,e:0,t:0,col:'#00f5ff'},{n:'v1 eta only',k:0,e:.05,t:.4,col:'#ffe048'},{n:'Neg ctrl',k:0,e:0,t:0,col:'#ff3860'}];
+  $('bn').oninput=()=>$('bnv').textContent=$('bn').value;
+  $('runb').onclick=async()=>{
+    const N=+$('bn').value,log=$('run-log');log.innerHTML='<span class="hdr">Running...</span><br>';
+    const res=cfgs.map(()=>({s:[],f:0}));
+    for(let ci=0;ci<cfgs.length;ci++){const cfg=cfgs[ci];log.innerHTML+=`<span class="hdr">- ${cfg.n} -</span><br>`;
+      for(let t=0;t<N;t++){const r=new Runner(document.createElement('canvas'));r.kick=cfg.k;r.eps=cfg.e;r.eta=cfg.t;while(!r.solved&&!r.failed)r.step();
+        if(r.solved){res[ci].s.push(r.steps);log.innerHTML+=`<span class="ok">${r.steps}</span> `;}else{res[ci].f++;log.innerHTML+=`<span class="fail">X</span> `;}
+        log.scrollTop=log.scrollHeight;if((t+1)%8===0)await new Promise(r=>setTimeout(r,0));
+      }log.innerHTML+='<br>';}
+    log.innerHTML+='<span class="hdr">Done.</span>';drawBench(res,N);$('bstat').textContent='complete';
+  };
+  function drawBench(res,N){
+    const cv=$('bcanv'),ctx=cv.getContext('2d');cv.width=cv.clientWidth||480;cv.height=295;
+    const W=cv.width,H=295;ctx.fillStyle='#080e1a';ctx.fillRect(0,0,W,H);
+    const bw=(W-68)/4-10;
+    ctx.strokeStyle='rgba(0,245,255,.16)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(44,10);ctx.lineTo(44,H-32);ctx.stroke();ctx.beginPath();ctx.moveTo(44,H-32);ctx.lineTo(W-6,H-32);ctx.stroke();
+    cfgs.forEach((cfg,i)=>{const r=res[i],m=r.s.length?med(r.s):0,rate=r.s.length/N,x=52+i*(bw+10),bh=(m/450)*(H-52),y=H-32-bh;
+      const g=ctx.createLinearGradient(0,y,0,H-32);g.addColorStop(0,cfg.col+'bb');g.addColorStop(1,cfg.col+'22');ctx.fillStyle=g;ctx.fillRect(x,y,bw,bh);ctx.fillStyle=cfg.col;ctx.fillRect(x,y,bw,2);
+      ctx.fillStyle='#fff';ctx.font='bold 10px JetBrains Mono';if(m>0)ctx.fillText(Math.round(m),x+2,y-4);
+      ctx.fillStyle=rate<.5?'#ff3860':'#00ff9f';ctx.font='9px JetBrains Mono';ctx.fillText(Math.round(rate*100)+'%',x,H-34);
+      cfg.n.split(' ').forEach((w,wi)=>{ctx.fillStyle='rgba(0,245,255,.44)';ctx.font='8px JetBrains Mono';ctx.fillText(w,x,H-24+wi*9);});
+    });
+  }
+}
+
+// FHN MODE B
+{
+  const cv=$('fhn-cv'),ctx=cv.getContext('2d');
+  let N=48,HF,VF,kappa=.4,efhn=.04,sig=.001,dt=.1,sc2=0,lyaS=0,lyaN=0,HS,VS,faid=null,dtick=0;
+  const HS2=-0.818,VS2=-0.636;
+  function initF(){HF=new Float32Array(N*N);VF=new Float32Array(N*N);for(let i=0;i<N*N;i++){const p=Math.random()*2*Math.PI;HF[i]=Math.cos(p)*1.9+HS2+randn()*.05;VF[i]=Math.sin(p)*1.2+VS2+randn()*.02;}sc2=0;HS=new Float32Array(HF);VS=new Float32Array(VF);const e=1e-4;for(let i=0;i<N*N;i++){HS[i]+=randn()*e;VS[i]+=randn()*e;}lyaS=0;lyaN=0;}
+  function lap(F){const L=new Float32Array(N*N);for(let r=0;r<N;r++)for(let c=0;c<N;c++){const i=r*N+c;L[i]=F[((r-1+N)%N)*N+c]+F[((r+1)%N)*N+c]+F[r*N+(c-1+N)%N]+F[r*N+(c+1)%N]-4*F[i];}return L;}
+  function stepF(){const lH=lap(HF),Hn=new Float32Array(N*N),Vn=new Float32Array(N*N);for(let i=0;i<N*N;i++){const h=HF[i],v=VF[i];Hn[i]=h+dt*(h-h*h*h/3-v+kappa*lH[i])+sig*randn();Vn[i]=v+dt*efhn*(h+.5-.5*v);}HF=Hn;VF=Vn;sc2++;}
+  function stepS(){const lH=lap(HS),Hn=new Float32Array(N*N),Vn=new Float32Array(N*N);for(let i=0;i<N*N;i++){const h=HS[i],v=VS[i];Hn[i]=h+dt*(h-h*h*h/3-v+kappa*lH[i])+sig*randn();Vn[i]=v+dt*efhn*(h+.5-.5*v);}let d=0;for(let i=0;i<N*N;i++){const dh=Hn[i]-HF[i],dv=Vn[i]-VF[i];d+=dh*dh+dv*dv;}d=Math.sqrt(d);if(d>1e-15){lyaS+=Math.log(d/1e-4);lyaN++;const s=1e-4/d;for(let i=0;i<N*N;i++){HS[i]=HF[i]+(Hn[i]-HF[i])*s;VS[i]=VF[i]+(Vn[i]-VF[i])*s;}}return lyaN>0?lyaS/lyaN:0;}
+  function def(){let p=0,n=0;for(let r=0;r<N-1;r++)for(let c=0;c<N-1;c++){function a(r,c){return Math.atan2(VF[r*N+c]-VS2,HF[r*N+c]-HS2);}function wr(x){return((x%(2*Math.PI))+3*Math.PI)%(2*Math.PI)-Math.PI;}const w=wr(a(r,c+1)-a(r,c))+wr(a(r+1,c+1)-a(r,c+1))+wr(a(r+1,c)-a(r+1,c+1))+wr(a(r,c)-a(r+1,c));if(w>3.1)p++;else if(w<-3.1)n++;}return p+n;}
+  function drawF(){const W=cv.clientWidth||400,H=cv.clientHeight||300;if(cv.width!==W)cv.width=W;if(cv.height!==H)cv.height=H;const cw=W/N,ch=H/N;let lo=Infinity,hi=-Infinity;for(let i=0;i<N*N;i++){if(HF[i]<lo)lo=HF[i];if(HF[i]>hi)hi=HF[i];}for(let r=0;r<N;r++)for(let c=0;c<N;c++){const t=clamp((HF[r*N+c]-lo)/(hi-lo||1),0,1);ctx.fillStyle=hslc(lerp(185,295,t),88,15+t*55);ctx.fillRect(c*cw,r*ch,cw+.5,ch+.5);}ctx.strokeStyle='rgba(255,255,255,.16)';ctx.lineWidth=.65;for(let r=3;r<N;r+=6)for(let c=3;c<N;c+=6){const ang=Math.atan2(VF[r*N+c]-VS2,HF[r*N+c]-HS2),cx=c*cw+cw/2,cy=r*ch+ch/2,len=cw*2.1;ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+Math.cos(ang)*len,cy+Math.sin(ang)*len);ctx.stroke();}}
+  function fhnLoop(){faid=requestAnimationFrame(fhnLoop);for(let i=0;i<3;i++)stepF();const lya=stepS();drawF();dtick++;if(dtick%12===0){const d=def();$('dlya').textContent=(lya>0?'+':'')+lya.toFixed(5);$('dlya').style.color=lya>0?'var(--g)':'var(--r)';$('ddef').textContent=d;$('dstp').textContent=sc2;$('dpha').textContent=lya>0?'CHAOS lambda>0':'laminar';$('dpha').style.color=lya>0?'var(--g)':'var(--y)';}}
+  function startF(){initF();if(faid){cancelAnimationFrame(faid);faid=null;}fhnLoop();}
+  $('fhreset').onclick=startF;$('fk').oninput=()=>{kappa=+$('fk').value;$('fkv').textContent=kappa.toFixed(2);};$('fe').oninput=()=>{efhn=+$('fe').value;$('fev').textContent=efhn.toFixed(3);};$('fs').oninput=()=>{sig=+$('fs').value;$('fsv').textContent=sig.toFixed(3);};$('fd').oninput=()=>{dt=+$('fd').value;$('fdv').textContent=dt.toFixed(3);};
+  document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{if(t.dataset.page==='fhn'&&!faid)startF();}));
+  setTimeout(startF,120);
+}
+
+// NEG CONTROL
+{
+  const cv=$('ncv'),nch=$('nchart');
+  const NR=new Runner(cv);NR.kick=0;NR.eps=0;NR.eta=0;NR.MAX=2000;
+  let hist=[],naid=null;
+  function drawNChart(){const ctx=nch.getContext('2d'),W=nch.clientWidth||380,H=nch.clientHeight||180;if(nch.width!==W)nch.width=W;if(nch.height!==H)nch.height=H;ctx.fillStyle='#080e1a';ctx.fillRect(0,0,W,H);if(!hist.length)return;const mx=Math.max(...hist,10);ctx.strokeStyle='rgba(0,245,255,.16)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(26,8);ctx.lineTo(26,H-26);ctx.stroke();ctx.beginPath();ctx.moveTo(26,H-26);ctx.lineTo(W-6,H-26);ctx.stroke();ctx.strokeStyle='rgba(255,56,96,.72)';ctx.lineWidth=1.3;ctx.beginPath();hist.forEach((v,i)=>{const x=26+(i/(hist.length-1||1))*(W-34),y=H-26-(v/mx)*(H-42);i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);});ctx.stroke();const fy=H-26-(2000/mx)*(H-42);ctx.strokeStyle='rgba(255,56,96,.22)';ctx.setLineDash([3,3]);ctx.lineWidth=1;if(fy>8){ctx.beginPath();ctx.moveTo(26,fy);ctx.lineTo(W-6,fy);ctx.stroke();}ctx.setLineDash([]);ctx.fillStyle='rgba(255,56,96,.38)';ctx.font='8px JetBrains Mono';ctx.fillText('FAIL@2000',W-72,Math.max(fy,12)-2);}
+  function negLoop(){naid=requestAnimationFrame(negLoop);for(let i=0;i<6;i++)NR.step();NR.draw();drawNChart();const st=$('nstat');if(NR.failed){st.textContent='FAILED at '+NR.steps+' steps';st.className='status fail';hist.push(NR.steps);if(hist.length>80)hist.shift();setTimeout(()=>NR.reset(),650);}else{st.textContent='thrashing step '+NR.steps+' visits='+NR.vc[NR.r*25+NR.c];st.className='status warn';}}
+  $('nrst').onclick=()=>NR.reset();
+  document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{if(t.dataset.page==='neg'&&!naid)negLoop();}));
+  setTimeout(()=>{if(!naid)negLoop();},180);
+}
+</script>
+</body>
+</html>

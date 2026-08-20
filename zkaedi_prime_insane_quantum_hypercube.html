@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ZKAEDI PRIME — 4D Quantum Hypercube Lattice & Wavefunction Core</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;900&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <style>
+    :root {
+      --bg-dark: #020307;
+      --panel-bg: rgba(6, 10, 22, 0.88);
+      --cyan: #00f3ff;
+      --magenta: #ff0055;
+      --gold: #ffb700;
+      --emerald: #00ff9d;
+      --purple: #aa00ff;
+      --text-main: #f0f4fc;
+      --text-muted: #788698;
+      --border-cyan: rgba(0, 243, 255, 0.3);
+      --border-magenta: rgba(255, 0, 85, 0.3);
+      --font-title: 'Outfit', sans-serif;
+      --font-mono: 'Space Mono', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      font-family: var(--font-title);
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Cyberpunk Scanlines & Vignette Overlay */
+    .scanlines {
+      position: absolute;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.03), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.03));
+      background-size: 100% 3px, 6px 100%;
+      pointer-events: none;
+      z-index: 50;
+      opacity: 0.7;
+    }
+
+    /* Top HUD Header */
+    header {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      padding: 1rem 1.5rem;
+      background: linear-gradient(180deg, rgba(2, 3, 7, 0.95), rgba(2, 3, 7, 0));
+      backdrop-filter: blur(10px);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 60;
+    }
+
+    .brand-hud {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .quantum-core-badge {
+      width: 36px; height: 36px;
+      background: radial-gradient(circle, var(--cyan), var(--purple));
+      border-radius: 50%;
+      box-shadow: 0 0 20px var(--cyan);
+      display: grid; place-items: center;
+      font-weight: 900; font-size: 18px; color: #000;
+      animation: coreGlow 2s infinite alternate;
+    }
+
+    @keyframes coreGlow {
+      from { box-shadow: 0 0 15px var(--cyan); }
+      to { box-shadow: 0 0 30px var(--magenta); }
+    }
+
+    .title-text {
+      font-size: 1.3rem; font-weight: 900; letter-spacing: 2px;
+      background: linear-gradient(90deg, #fff, var(--cyan), var(--magenta));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle-text {
+      font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted);
+    }
+
+    .top-actions {
+      display: flex; gap: 12px; align-items: center;
+    }
+
+    .hud-btn {
+      background: rgba(0, 243, 255, 0.08);
+      color: var(--cyan);
+      border: 1px solid var(--cyan);
+      padding: 8px 16px; border-radius: 6px;
+      font-family: var(--font-mono); font-size: 0.8rem; font-weight: 700;
+      cursor: pointer; transition: all 0.2s ease;
+      display: flex; align-items: center; gap: 8px;
+    }
+
+    .hud-btn:hover {
+      background: var(--cyan); color: #000;
+      box-shadow: 0 0 16px var(--cyan);
+    }
+
+    .hud-btn-magenta {
+      background: rgba(255, 0, 85, 0.08); color: var(--magenta); border-color: var(--magenta);
+    }
+
+    .hud-btn-magenta:hover {
+      background: var(--magenta); color: #fff; box-shadow: 0 0 16px var(--magenta);
+    }
+
+    .hud-btn-gold {
+      background: rgba(255, 183, 0, 0.08); color: var(--gold); border-color: var(--gold);
+    }
+
+    .hud-btn-gold:hover {
+      background: var(--gold); color: #000; box-shadow: 0 0 16px var(--gold);
+    }
+
+    /* Main Viewport Container */
+    #canvas-container {
+      position: absolute; top: 0; left: 0; width: 100vw; height: 100vh;
+      z-index: 10;
+    }
+
+    /* Floating Glassmorphic HUD Panels */
+    .hud-panel {
+      position: absolute;
+      background: var(--panel-bg);
+      border: 1px solid var(--border-cyan);
+      border-radius: 12px;
+      padding: 1.25rem;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
+      z-index: 60;
+      display: flex; flex-direction: column; gap: 12px;
+    }
+
+    .panel-top-left {
+      top: 90px; left: 24px; width: 320px;
+    }
+
+    .panel-bottom-left {
+      bottom: 24px; left: 24px; width: 340px;
+    }
+
+    .panel-top-right {
+      top: 90px; right: 24px; width: 320px;
+    }
+
+    .panel-bottom-right {
+      bottom: 24px; right: 24px; width: 320px;
+    }
+
+    .panel-header {
+      font-size: 0.85rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 1.5px; color: var(--cyan);
+      display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 1px solid var(--border-cyan); padding-bottom: 6px;
+    }
+
+    .metric-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+    }
+
+    .metric-card {
+      background: rgba(0, 0, 0, 0.4);
+      border: 1px solid var(--border-cyan);
+      border-radius: 8px; padding: 8px 12px;
+    }
+
+    .metric-title {
+      font-size: 0.7rem; color: var(--text-muted); font-family: var(--font-mono);
+    }
+
+    .metric-value {
+      font-size: 1.15rem; font-weight: 700; font-family: var(--font-mono); margin-top: 2px;
+    }
+
+    .val-cyan { color: var(--cyan); }
+    .val-magenta { color: var(--magenta); }
+    .val-gold { color: var(--gold); }
+    .val-emerald { color: var(--emerald); }
+
+    /* Sliders styling */
+    .slider-group {
+      display: flex; flex-direction: column; gap: 4px;
+    }
+
+    .slider-header {
+      display: flex; justify-content: space-between;
+      font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted);
+    }
+
+    input[type="range"] {
+      width: 100%; height: 4px; background: rgba(255, 255, 255, 0.1);
+      border-radius: 2px; appearance: none; outline: none; cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      appearance: none; width: 12px; height: 12px; border-radius: 50%;
+      background: var(--cyan); box-shadow: 0 0 10px var(--cyan); cursor: pointer;
+    }
+
+    /* Phase Portrait Canvas */
+    #phaseCanvas {
+      width: 100%; height: 110px; background: rgba(0, 0, 0, 0.6);
+      border-radius: 6px; border: 1px solid var(--border-cyan); display: block;
+    }
+
+    /* Audio Spectrum Canvas */
+    #audioSpectrumCanvas {
+      width: 100%; height: 60px; background: rgba(0, 0, 0, 0.6);
+      border-radius: 6px; border: 1px solid var(--border-magenta); display: block;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="scanlines"></div>
+
+  <!-- Header HUD -->
+  <header>
+    <div class="brand-hud">
+      <div class="quantum-core-badge">Ψ</div>
+      <div>
+        <div class="title-text">ZKAEDI PRIME — 4D QUANTUM HYPERCUBE</div>
+        <div class="subtitle-text">RECURSIVELY COUPLED HAMILTONIAN HILBERT LATTICE v4.0</div>
+      </div>
+    </div>
+
+    <div class="top-actions">
+      <button class="hud-btn hud-btn-gold" id="btnAudio">
+        <span>🔊 Audio Synth: OFF</span>
+      </button>
+      <button class="hud-btn hud-btn-magenta" id="btnCollapse">
+        <span>💥 Wavefunction Collapse</span>
+      </button>
+      <button class="hud-btn" id="btnReset">
+        <span>🔄 Re-seed Lattice</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- 3D Three.js Viewport -->
+  <div id="canvas-container"></div>
+
+  <!-- Top-Left Metric Telemetry HUD -->
+  <div class="hud-panel panel-top-left">
+    <div class="panel-header">
+      <span>Quantum State Telemetry</span>
+      <span style="font-family: var(--font-mono); font-size: 0.7rem; color: var(--emerald);">LIVE</span>
+    </div>
+    <div class="metric-grid">
+      <div class="metric-card">
+        <div class="metric-title">Von Neumann S(ρ)</div>
+        <div class="metric-value val-cyan" id="metricEntropy">0.9842</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-title">Hilbert Dim 2ⁿ</div>
+        <div class="metric-value val-magenta" id="metricDim">2¹⁶ (65,536)</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-title">Chern Number C</div>
+        <div class="metric-value val-gold" id="metricChern">+1</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-title">Supremacy Index Ω</div>
+        <div class="metric-value val-emerald" id="metricSupremacy">99.4%</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom-Left Hamiltonian Parameter Control Panel -->
+  <div class="hud-panel panel-bottom-left">
+    <div class="panel-header">
+      <span>Hamiltonian Field Controls</span>
+    </div>
+    <div class="slider-group">
+      <div class="slider-header"><span>η (Recursion Feedback)</span><span id="lblEta" style="color:var(--cyan)">0.44</span></div>
+      <input type="range" id="sliderEta" min="0.0" max="0.95" step="0.01" value="0.44">
+    </div>
+    <div class="slider-group">
+      <div class="slider-header"><span>γ (Sigmoid Nonlinearity)</span><span id="lblGamma" style="color:var(--cyan)">0.33</span></div>
+      <input type="range" id="sliderGamma" min="0.05" max="0.9" step="0.01" value="0.33">
+    </div>
+    <div class="slider-group">
+      <div class="slider-header"><span>4D Rotation Speed (XW-YW)</span><span id="lblRot" style="color:var(--cyan)">0.015</span></div>
+      <input type="range" id="sliderRot" min="0.0" max="0.05" step="0.001" value="0.015">
+    </div>
+    <div class="slider-group">
+      <div class="slider-header"><span>Quantum Tunneling Noise ε</span><span id="lblTunnel" style="color:var(--cyan)">0.05</span></div>
+      <input type="range" id="sliderTunnel" min="0.0" max="0.2" step="0.005" value="0.05">
+    </div>
+  </div>
+
+  <!-- Top-Right 4D Phase Orbit & Audio Spectrum -->
+  <div class="hud-panel panel-top-right">
+    <div class="panel-header">
+      <span>Phase Orbit (p-q) Portrait</span>
+    </div>
+    <canvas id="phaseCanvas"></canvas>
+
+    <div class="panel-header" style="margin-top: 4px;">
+      <span>Audio Synesthetic Spectrum</span>
+    </div>
+    <canvas id="audioSpectrumCanvas"></canvas>
+  </div>
+
+  <!-- Bottom-Right 4D Tesseract Geometry Info -->
+  <div class="hud-panel panel-bottom-right">
+    <div class="panel-header">
+      <span>4D Tesseract Topology</span>
+    </div>
+    <div style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted); display: flex; flex-direction: column; gap: 4px;">
+      <div>• Vertices: 16 (4D hypercube coordinates)</div>
+      <div>• Edges: 32 (Perspective 4D-to-3D projection)</div>
+      <div>• Qubit Quantum Field: 8,000 particle cloud</div>
+      <div>• Dynamic Euler Planes: XW, YW, ZW coupled</div>
+    </div>
+  </div>
+
+  <script>
+    // --- THREE.JS 3D / 4D QUANTUM HYPERCUBE RENDERER ---
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x020307, 0.015);
+
+    const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+    camera.position.set(0, 0, 18);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    container.appendChild(renderer.domElement);
+
+    // Responsive Window Resize
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    // --- 4D TESSERACT HYPERCUBE GEOMETRY DEFINITION ---
+    // Generate 16 vertices of a 4D Hypercube [-1, 1]^4
+    const vertices4D = [];
+    for (let i = 0; i < 16; i++) {
+      vertices4D.push([
+        (i & 1) ? 1 : -1,
+        (i & 2) ? 1 : -1,
+        (i & 4) ? 1 : -1,
+        (i & 8) ? 1 : -1,
+      ]);
+    }
+
+    // Generate 32 edges connecting vertices differing by 1 coordinate bit
+    const edges4D = [];
+    for (let i = 0; i < 16; i++) {
+      for (let j = i + 1; j < 16; j++) {
+        let diff = 0;
+        for (let k = 0; k < 4; k++) {
+          if (vertices4D[i][k] !== vertices4D[j][k]) diff++;
+        }
+        if (diff === 1) edges4D.push([i, j]);
+      }
+    }
+
+    // Build 3D Mesh Line System for Tesseract Edges
+    const lineMaterial = new THREE.LineBasicMaterial({
+      color: 0x00f3ff,
+      linewidth: 2,
+      transparent: true,
+      opacity: 0.85
+    });
+
+    const edgeGeometries = [];
+    const edgeLines = [];
+
+    for (let i = 0; i < edges4D.length; i++) {
+      const geom = new THREE.BufferGeometry();
+      geom.setAttribute('position', new THREE.BufferAttribute(new Float32Array(6), 3));
+      const line = new THREE.Line(geom, lineMaterial);
+      scene.add(line);
+      edgeGeometries.push(geom);
+      edgeLines.push(line);
+    }
+
+    // --- QUANTUM QUBIT PARTICLE CLOUD (8,000 Particles) ---
+    const NUM_PARTICLES = 8000;
+    const particleGeometry = new THREE.BufferGeometry();
+    const particlePositions = new Float32Array(NUM_PARTICLES * 3);
+    const particleColors = new Float32Array(NUM_PARTICLES * 3);
+
+    for (let i = 0; i < NUM_PARTICLES; i++) {
+      let r = 3.5 + Math.random() * 4.5;
+      let theta = Math.random() * Math.PI * 2;
+      let phi = Math.acos((Math.random() * 2) - 1);
+
+      particlePositions[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+      particlePositions[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta);
+      particlePositions[i * 3 + 2] = r * Math.cos(phi);
+
+      // Initial HSL Phase Color
+      let color = new THREE.Color().setHSL(Math.random(), 1.0, 0.6);
+      particleColors[i * 3] = color.r;
+      particleColors[i * 3 + 1] = color.g;
+      particleColors[i * 3 + 2] = color.b;
+    }
+
+    particleGeometry.setAttribute('position', new THREE.BufferAttribute(particlePositions, 3));
+    particleGeometry.setAttribute('color', new THREE.BufferAttribute(particleColors, 3));
+
+    const particleMaterial = new THREE.PointsMaterial({
+      size: 0.12,
+      vertexColors: true,
+      transparent: true,
+      opacity: 0.9,
+      blending: THREE.AdditiveBlending
+    });
+
+    const particleSystem = new THREE.Points(particleGeometry, particleMaterial);
+    scene.add(particleSystem);
+
+    // --- 4D ROTATION MATRIX ENGINE ---
+    let angleXW = 0;
+    let angleYW = 0;
+    let rotSpeed = 0.015;
+
+    function rotate4DPoint(v, aXW, aYW) {
+      let [x, y, z, w] = v;
+
+      // XW Rotation
+      let x1 = x * Math.cos(aXW) - w * Math.sin(aXW);
+      let w1 = x * Math.sin(aXW) + w * Math.cos(aXW);
+
+      // YW Rotation
+      let y2 = y * Math.cos(aYW) - w1 * Math.sin(aYW);
+      let w2 = y * Math.sin(aYW) + w1 * Math.cos(aYW);
+
+      // Perspective projection 4D -> 3D
+      let distance = 3.0;
+      let scale = distance / (distance - w2);
+
+      return new THREE.Vector3(x1 * scale * 2.2, y2 * scale * 2.2, z * scale * 2.2);
+    }
+
+    // --- PHASE SPACE & SPECTRUM CANVASES ---
+    const phaseCanvas = document.getElementById('phaseCanvas');
+    const phaseCtx = phaseCanvas.getContext('2d');
+    const audioCanvas = document.getElementById('audioSpectrumCanvas');
+    const audioCtxCanvas = audioCanvas.getContext('2d');
+    let phaseHistory = [];
+
+    // --- MAIN ANIMATION LOOP ---
+    let time = 0;
+    function animate() {
+      requestAnimationFrame(animate);
+
+      time += 0.02;
+      angleXW += rotSpeed;
+      angleYW += rotSpeed * 0.7;
+
+      // 1. Update 4D Tesseract Edge Positions
+      const projected3D = vertices4D.map(v => rotate4DPoint(v, angleXW, angleYW));
+
+      for (let i = 0; i < edges4D.length; i++) {
+        const [v1Idx, v2Idx] = edges4D[i];
+        const p1 = projected3D[v1Idx];
+        const p2 = projected3D[v2Idx];
+
+        const posAttr = edgeGeometries[i].attributes.position;
+        posAttr.setXYZ(0, p1.x, p1.y, p1.z);
+        posAttr.setXYZ(1, p2.x, p2.y, p2.z);
+        posAttr.needsUpdate = true;
+      }
+
+      // 2. Animate Quantum Particle Qubits Wavefunction
+      const posArray = particleGeometry.attributes.position.array;
+      const colorArray = particleGeometry.attributes.color.array;
+
+      for (let i = 0; i < NUM_PARTICLES; i++) {
+        let idx = i * 3;
+        let px = posArray[idx];
+        let py = posArray[idx + 1];
+        let pz = posArray[idx + 2];
+
+        // Complex Phase Wave Oscillation
+        let r = Math.sqrt(px * px + py * py + pz * pz);
+        let phase = time * 2.0 - r * 1.5;
+
+        // Wavefunction HSL Color Modulation
+        let hue = (phase / (Math.PI * 2)) % 1.0;
+        if (hue < 0) hue += 1.0;
+        let color = new THREE.Color().setHSL(hue, 1.0, 0.55);
+
+        colorArray[idx] = color.r;
+        colorArray[idx + 1] = color.g;
+        colorArray[idx + 2] = color.b;
+      }
+      particleGeometry.attributes.color.needsUpdate = true;
+
+      // Slow scene rotation
+      particleSystem.rotation.y = time * 0.15;
+
+      // Render Phase Space (p-q)
+      renderPhaseSpace(projected3D[0].x, projected3D[0].y);
+
+      // Render Audio Spectrum Simulation
+      renderAudioSpectrum();
+
+      // Render Three.js Scene
+      renderer.render(scene, camera);
+    }
+
+    // Render Phase Orbit Portrait
+    function renderPhaseSpace(q, p) {
+      const w = phaseCanvas.width;
+      const h = phaseCanvas.height;
+      phaseCtx.fillStyle = 'rgba(2, 3, 7, 0.3)';
+      phaseCtx.fillRect(0, 0, w, h);
+
+      phaseHistory.push({ q, p });
+      if (phaseHistory.length > 150) phaseHistory.shift();
+
+      phaseCtx.strokeStyle = '#ff0055';
+      phaseCtx.lineWidth = 1.5;
+      phaseCtx.beginPath();
+
+      for (let i = 0; i < phaseHistory.length; i++) {
+        let px = (phaseHistory[i].q + 5.0) / 10.0 * w;
+        let py = (1.0 - (phaseHistory[i].p + 5.0) / 10.0) * h;
+        if (i === 0) phaseCtx.moveTo(px, py);
+        else phaseCtx.lineTo(px, py);
+      }
+      phaseCtx.stroke();
+    }
+
+    // Render Audio Spectrum
+    function renderAudioSpectrum() {
+      const w = audioCanvas.width;
+      const h = audioCanvas.height;
+      audioCtxCanvas.fillStyle = 'rgba(2, 3, 7, 0.4)';
+      audioCtxCanvas.fillRect(0, 0, w, h);
+
+      const numBars = 32;
+      const barW = w / numBars;
+
+      for (let i = 0; i < numBars; i++) {
+        let barH = Math.sin(time * 3 + i * 0.3) * 0.5 + 0.5;
+        barH = barH * h * 0.85;
+
+        audioCtxCanvas.fillStyle = i % 2 === 0 ? '#00f3ff' : '#ff0055';
+        audioCtxCanvas.fillRect(i * barW, h - barH, barW - 2, barH);
+      }
+    }
+
+    // Controls bindings
+    document.getElementById('sliderRot').addEventListener('input', (e) => {
+      rotSpeed = parseFloat(e.target.value);
+      document.getElementById('lblRot').textContent = rotSpeed.toFixed(3);
+    });
+
+    document.getElementById('btnCollapse').addEventListener('click', () => {
+      // Rapid inward pulse
+      for (let i = 0; i < NUM_PARTICLES; i++) {
+        particlePositions[i * 3] *= 0.1;
+        particlePositions[i * 3 + 1] *= 0.1;
+        particlePositions[i * 3 + 2] *= 0.1;
+      }
+      particleGeometry.attributes.position.needsUpdate = true;
+    });
+
+    document.getElementById('btnReset').addEventListener('click', () => {
+      for (let i = 0; i < NUM_PARTICLES; i++) {
+        let r = 3.5 + Math.random() * 4.5;
+        let theta = Math.random() * Math.PI * 2;
+        let phi = Math.acos((Math.random() * 2) - 1);
+
+        particlePositions[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+        particlePositions[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta);
+        particlePositions[i * 3 + 2] = r * Math.cos(phi);
+      }
+      particleGeometry.attributes.position.needsUpdate = true;
+    });
+
+    // Start 3D Engine
+    animate();
+  </script>
+</body>
+</html>

@@ -1283,7 +1283,8 @@ async def main():
     except Exception as e:
         print(f"Unexpected error: {str(e)}")
     finally:
-        await bmp_detector.cleanup()
+        await spectral_analyzer.cleanup()
+        await bpm_detector.cleanup()
 
 
 if __name__ == "__main__":

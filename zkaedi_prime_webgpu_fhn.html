@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>ZKAEDI PRIME WebGPU FitzHugh-Nagumo Simulation</title>
+  <meta name="description" content="WebGPU Compute Shader acceleration of the FitzHugh-Nagumo reaction-diffusion wave simulation.">
+  <style>
+    :root {
+      --color-background-primary: #05060c;
+      --color-background-secondary: #0c0e17;
+      --color-border-primary: #1b1e2e;
+      --color-text-primary: #e2e8f0;
+      --color-text-secondary: #94a3b8;
+      --color-accent: #38bdf8;
+      --border-radius-lg: 12px;
+      --border-radius-md: 8px;
+    }
+    body {
+      background: var(--color-background-primary);
+      color: var(--color-text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      margin: 0;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .container {
+      width: 100%;
+      max-width: 760px;
+    }
+    h1 {
+      font-size: 24px;
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+    p {
+      color: var(--color-text-secondary);
+      font-size: 14px;
+      margin-bottom: 20px;
+    }
+    #fallback {
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid #ef4444;
+      border-radius: var(--border-radius-md);
+      padding: 12px;
+      margin-bottom: 16px;
+      font-size: 14px;
+      color: #fca5a5;
+      display: none;
+    }
+    canvas {
+      width: 100%;
+      background: #000;
+      border-radius: var(--border-radius-lg);
+      border: 1px solid var(--color-border-primary);
+      display: block;
+    }
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    label {
+      font-size: 13px;
+      color: var(--color-text-secondary);
+      min-width: 110px;
+    }
+    input[type="range"] {
+      flex: 1;
+    }
+    span.val {
+      font-size: 13px;
+      min-width: 36px;
+      text-align: right;
+    }
+    button {
+      background: var(--color-background-secondary);
+      border: 1px solid var(--color-border-primary);
+      color: var(--color-text-primary);
+      padding: 8px 16px;
+      font-size: 13px;
+      border-radius: var(--border-radius-md);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    button:hover {
+      background: #151829;
+      border-color: var(--color-accent);
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <h2 class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">WebGPU compute shader simulation of the FitzHugh-Nagumo reaction-diffusion equation with real-time parameter controls</h2>
+  <h1>ZKAEDI PRIME: WebGPU FitzHugh-Nagumo Simulation</h1>
+  <p>GPU-accelerated reaction-diffusion wave dynamics using WGSL compute pipelines.</p>
+
+  <div id="fallback">WebGPU is not supported in your browser. Ensure WebGPU is enabled in flags or use a compatible browser.</div>
+
+  <canvas id="gpuCanvas"></canvas>
+
+  <div style="display:flex; gap:8px; margin-top:16px;">
+    <button id="btn-seed">Nucleate Wavefronts</button>
+    <button id="btn-reset">Clear Field</button>
+  </div>
+
+  <div class="controls-grid">
+    <div class="slider-row">
+      <label>η recursion</label>
+      <input type="range" id="gpu-eta" min="0" max="0.8" step="0.01" value="0.4">
+      <span id="gpu-eta-v" class="val">0.40</span>
+    </div>
+    <div class="slider-row">
+      <label>κ field coupling</label>
+      <input type="range" id="gpu-kap" min="0.02" max="0.2" step="0.005" value="0.08">
+      <span id="gpu-kap-v" class="val">0.08</span>
+    </div>
+    <div class="slider-row">
+      <label>D diffusion</label>
+      <input type="range" id="gpu-dif" min="0.1" max="1.4" step="0.02" value="0.9">
+      <span id="gpu-dif-v" class="val">0.90</span>
+    </div>
+    <div class="slider-row">
+      <label>Time step (dt)</label>
+      <input type="range" id="gpu-dt" min="0.05" max="0.3" step="0.01" value="0.22">
+      <span id="gpu-dt-v" class="val">0.22</span>
+    </div>
+  </div>
+</div>
+
+<script>
+(async function() {
+  const NX = 120, NY = 74;
+  const canvas = document.getElementById("gpuCanvas");
+  const ctx = canvas.getContext("2d");
+  
+  const width = canvas.parentElement.clientWidth || 680;
+  const height = Math.round(width * NY / NX);
+  canvas.width = width;
+  canvas.height = height;
+  canvas.style.height = height + 'px';
+
+  const imgData = ctx.createImageData(NX, NY);
+  const colorBuffer = new Uint8ClampedArray(NX * NY * 4);
+
+  // Check WebGPU Support
+  if (!navigator.gpu) {
+    document.getElementById("fallback").style.display = "block";
+    return;
+  }
+
+  const adapter = await navigator.gpu.requestAdapter();
+  if (!adapter) {
+    document.getElementById("fallback").style.display = "block";
+    return;
+  }
+  const device = await adapter.requestDevice();
+
+  // WGSL Shader Source
+  const shaderSource = `
+    @group(0) @binding(0) var<storage, read_write> u_prev : array<f32>;
+    @group(0) @binding(1) var<storage, read_write> v_prev : array<f32>;
+    @group(0) @binding(2) var<storage, read_write> u_next : array<f32>;
+    @group(0) @binding(3) var<storage, read_write> v_next : array<f32>;
+
+    struct SimParams {
+      nx : f32,
+      ny : f32,
+      dt : f32,
+      D : f32,
+      kap : f32,
+      eta : f32,
+      gam : f32,
+    };
+    @group(1) @binding(0) var<uniform> params : SimParams;
+
+    fn idx(x: i32, y: i32) -> i32 {
+      let nx = i32(params.nx);
+      let ny = i32(params.ny);
+      let rx = (x + nx) % nx;
+      let ry = (y + ny) % ny;
+      return ry * nx + rx;
+    }
+
+    @compute @workgroup_size(16, 16, 1)
+    fn main(@builtin(global_invocation_id) gid : vec3<u32>) {
+      let x = i32(gid.x);
+      let y = i32(gid.y);
+      let nx = i32(params.nx);
+      let ny = i32(params.ny);
+      
+      if (x >= nx || y >= ny) {
+        return;
+      }
+      
+      let i = y * nx + x;
+      let uu = u_prev[i];
+      let vv = v_prev[i];
+      
+      let lap = u_prev[idx(x + 1, y)] + u_prev[idx(x - 1, y)] + 
+                u_prev[idx(x, y + 1)] + u_prev[idx(x, y - 1)] - 4.0 * uu;
+                
+      let sig = 1.0 / (1.0 + exp(-params.gam * uu));
+      let prime = params.eta * uu * sig * 0.12;
+      
+      u_next[i] = uu + params.dt * (uu - (uu * uu * uu) / 3.0 - vv + params.D * lap) + prime;
+      v_next[i] = vv + params.dt * params.kap * (uu + 0.7 - 0.8 * vv);
+    }
+  `;
+
+  // Compute Shader Module
+  const shaderModule = device.createShaderModule({ code: shaderSource });
+
+  // Uniform Buffer for Simulator Params
+  // 7 floats * 4 bytes = 28 bytes -> padded to 32 bytes
+  const paramArray = new Float32Array(8);
+  paramArray[0] = NX;
+  paramArray[1] = NY;
+  paramArray[2] = 0.22; // dt
+  paramArray[3] = 0.90; // D
+  paramArray[4] = 0.08; // kap
+  paramArray[5] = 0.40; // eta
+  paramArray[6] = 0.60; // gam
+  
+  const paramBuffer = device.createBuffer({
+    size: 32,
+    usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST
+  });
+  device.queue.writeBuffer(paramBuffer, 0, paramArray);
+
+  // Simulation State Buffers (u, v)
+  const size = NX * NY * 4; // Float32 array size in bytes
+  const initialU = new Float32Array(NX * NY).fill(-1.2);
+  const initialV = new Float32Array(NX * NY).fill(-0.62);
+
+  // Seed initial wave generators
+  function seedInitialWave(uArr, vArr) {
+    for (let k = 0; k < 3; k++) {
+      const cx = 15 + Math.random() * (NX - 30) | 0;
+      const cy = 15 + Math.random() * (NY - 30) | 0;
+      const ang = Math.random() * Math.PI * 2;
+      for (let dy = -8; dy <= 8; dy++) {
+        for (let dx = -8; dx <= 8; dx++) {
+          const dist = Math.sqrt(dx*dx + dy*dy);
+          if (dist > 8) continue;
+          const th = Math.atan2(dy, dx) - ang;
+          const rx = (cx + dx + NX) % NX;
+          const ry = (cy + dy + NY) % NY;
+          const idx = ry * NX + rx;
+          if (Math.cos(th) > 0.2) uArr[idx] = 1.8;
+          if (Math.sin(th) > 0.2) vArr[idx] = 1.2;
+        }
+      }
+    }
+  }
+  seedInitialWave(initialU, initialV);
+
+  // Storage Buffers
+  const createStorageBuffer = (data) => {
+    const buf = device.createBuffer({
+      size: size,
+      usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC | GPUBufferUsage.COPY_DST
+    });
+    device.queue.writeBuffer(buf, 0, data);
+    return buf;
+  };
+
+  let uPrevBuf = createStorageBuffer(initialU);
+  let vPrevBuf = createStorageBuffer(initialV);
+  let uNextBuf = createStorageBuffer(initialU);
+  let vNextBuf = createStorageBuffer(initialV);
+
+  // Readback Buffer for rendering
+  const readbackBuffer = device.createBuffer({
+    size: size,
+    usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ
+  });
+
+  // Bind Group layouts
+  const bindGroupLayout0 = device.createBindGroupLayout({
+    entries: [
+      { binding: 0, visibility: GPUShaderStage.COMPUTE, buffer: { type: "storage" } },
+      { binding: 1, visibility: GPUShaderStage.COMPUTE, buffer: { type: "storage" } },
+      { binding: 2, visibility: GPUShaderStage.COMPUTE, buffer: { type: "storage" } },
+      { binding: 3, visibility: GPUShaderStage.COMPUTE, buffer: { type: "storage" } }
+    ]
+  });
+
+  const bindGroupLayout1 = device.createBindGroupLayout({
+    entries: [
+      { binding: 0, visibility: GPUShaderStage.COMPUTE, buffer: { type: "uniform" } }
+    ]
+  });
+
+  const pipelineLayout = device.createPipelineLayout({
+    bindGroupLayouts: [bindGroupLayout0, bindGroupLayout1]
+  });
+
+  const computePipeline = device.createComputePipeline({
+    layout: pipelineLayout,
+    compute: { module: shaderModule, entryPoint: "main" }
+  });
+
+  // Create bind groups
+  const createBindGroup0 = (uPrev, vPrev, uNext, vNext) => {
+    return device.createBindGroup({
+      layout: bindGroupLayout0,
+      entries: [
+        { binding: 0, resource: { buffer: uPrev } },
+        { binding: 1, resource: { buffer: vPrev } },
+        { binding: 2, resource: { buffer: uNext } },
+        { binding: 3, resource: { buffer: vNext } }
+      ]
+    });
+  };
+
+  let bindGroup0 = createBindGroup0(uPrevBuf, vPrevBuf, uNextBuf, vNextBuf);
+  let bindGroup0_swapped = createBindGroup0(uNextBuf, vNextBuf, uPrevBuf, vPrevBuf);
+
+  const bindGroup1 = device.createBindGroup({
+    layout: bindGroupLayout1,
+    entries: [{ binding: 0, resource: { buffer: paramBuffer } }]
+  });
+
+  // Color lookup table setup
+  const rPal = new Uint8Array(256), gPal = new Uint8Array(256), bPal = new Uint8Array(256);
+  for (let i = 0; i < 256; i++) {
+    const t = i / 255;
+    let r, g, b;
+    if (t < 0.33) {
+      const s = t / 0.33; r = 15 + 30 * s; g = 80 + 150 * s; b = 160 + 95 * s;
+    } else if (t < 0.66) {
+      const s = (t - 0.33) / 0.33; r = 45 + 185 * s; g = 230 - 180 * s; b = 255 - 55 * s;
+    } else {
+      const s = (t - 0.66) / 0.34; r = 230 + 25 * s; g = 50 + 150 * s; b = 200 - 150 * s;
+    }
+    rPal[i] = r | 0; gPal[i] = g | 0; bPal[i] = b | 0;
+  }
+
+  let isSwapped = false;
+
+  async function step() {
+    // Write updated parameters
+    device.queue.writeBuffer(paramBuffer, 0, paramArray);
+
+    const commandEncoder = device.createCommandEncoder();
+    const passEncoder = commandEncoder.beginComputePass();
+    passEncoder.setPipeline(computePipeline);
+    passEncoder.setBindGroup(0, isSwapped ? bindGroup0_swapped : bindGroup0);
+    passEncoder.setBindGroup(1, bindGroup1);
+    passEncoder.dispatchWorkgroups(Math.ceil(NX / 16), Math.ceil(NY / 16), 1);
+    passEncoder.end();
+
+    // Copy u_next buffer to readback buffer
+    commandEncoder.copyBufferToBuffer(
+      isSwapped ? uPrevBuf : uNextBuf, 0,
+      readbackBuffer, 0, size
+    );
+
+    device.queue.submit([commandEncoder.finish()]);
+
+    // Read back floating point data
+    await readbackBuffer.mapAsync(GPUMapMode.READ);
+    const copyArray = new Float32Array(readbackBuffer.getMappedRange());
+    
+    // Render back to canvas
+    for (let i = 0; i < copyArray.length; i++) {
+      const val = copyArray[i];
+      let t = (val + 2.1) / 4.2;
+      let idx = (t * 255) | 0;
+      if (idx < 0) idx = 0; else if (idx >= 256) idx = 255;
+      
+      const j = i * 4;
+      colorBuffer[j] = rPal[idx];
+      colorBuffer[j + 1] = gPal[idx];
+      colorBuffer[j + 2] = bPal[idx];
+      colorBuffer[j + 3] = 255;
+    }
+    readbackBuffer.unmap();
+
+    imgData.data.set(colorBuffer);
+    
+    // Draw scaled representation
+    const tempCanvas = document.createElement("canvas");
+    tempCanvas.width = NX;
+    tempCanvas.height = NY;
+    tempCanvas.getContext("2d").putImageData(imgData, 0, 0);
+    
+    ctx.imageSmoothingEnabled = true;
+    ctx.drawImage(tempCanvas, 0, 0, width, height);
+
+    isSwapped = !isSwapped;
+    requestAnimationFrame(step);
+  }
+
+  // Bind parameters sliders
+  function bindSlider(id, index) {
+    const el = document.getElementById(id);
+    const label = document.getElementById(id + "-v");
+    el.addEventListener("input", () => {
+      const val = parseFloat(el.value);
+      paramArray[index] = val;
+      label.textContent = val.toFixed(2);
+    });
+  }
+  bindSlider("gpu-dt", 2);
+  bindSlider("gpu-dif", 3);
+  bindSlider("gpu-kap", 4);
+  bindSlider("gpu-eta", 5);
+
+  document.getElementById("btn-seed").onclick = () => {
+    const seedU = new Float32Array(NX * NY).fill(-1.2);
+    const seedV = new Float32Array(NX * NY).fill(-0.62);
+    seedInitialWave(seedU, seedV);
+    device.queue.writeBuffer(isSwapped ? uNextBuf : uPrevBuf, 0, seedU);
+    device.queue.writeBuffer(isSwapped ? vNextBuf : vPrevBuf, 0, seedV);
+  };
+
+  document.getElementById("btn-reset").onclick = () => {
+    const clearU = new Float32Array(NX * NY).fill(-1.2);
+    const clearV = new Float32Array(NX * NY).fill(-0.62);
+    device.queue.writeBuffer(uPrevBuf, 0, clearU);
+    device.queue.writeBuffer(vPrevBuf, 0, clearV);
+    device.queue.writeBuffer(uNextBuf, 0, clearU);
+    device.queue.writeBuffer(vNextBuf, 0, clearV);
+    ctx.fillStyle = "#000";
+    ctx.fillRect(0, 0, width, height);
+  };
+
+  // Launch simulation loop
+  step();
+})();
+</script>
+</body>
+</html>

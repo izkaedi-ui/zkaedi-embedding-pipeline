@@ -21,7 +21,8 @@ import asyncio
 import gc
 import psutil
 import logging
-from concurrent.futures import ThreadPoolExecutor, ProcessPoolExecutor
+from concurrent.futures import ThreadPoolExecutor
+from pathos.pools import ProcessPool
 from typing import Dict, List, Any, Optional
 import traceback
 

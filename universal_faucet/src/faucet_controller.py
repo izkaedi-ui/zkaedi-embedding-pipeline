@@ -77,9 +77,10 @@ class FaucetController:
             {
                 "inputs": [
                     {"name": "network", "type": "string"},
+                    {"name": "user", "type": "address"},
                     {"name": "userRank", "type": "uint256"}
                 ],
-                "name": "claim",
+                "name": "dispatchClaim",
                 "outputs": [],
                 "stateMutability": "nonpayable",
                 "type": "function"
@@ -287,7 +288,7 @@ class FaucetController:
                 gas_price = w3.to_wei(self.networks[network].gas_price, "gwei")
             
             # Build transaction
-            tx = contract.functions.claim(network, int(user_rank)).build_transaction({
+            tx = contract.functions.dispatchClaim(network, wallet, int(user_rank)).build_transaction({
                 "from": self.account.address,
                 "nonce": nonce,
                 "gas": 150_000,

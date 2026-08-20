@@ -49,8 +49,8 @@ class ClapONNXExtractor:
             self.processor = ClapProcessor.from_pretrained(self.model_name, local_files_only=True)
             self.tokenizer = AutoTokenizer.from_pretrained(self.model_name, local_files_only=True)
             
-            # Set up execution providers with absolute stability using CPUExecutionProvider
-            providers = ["CPUExecutionProvider"]
+            # Set up execution providers to utilize the RTX 5070 GPU via CUDA
+            providers = ["CUDAExecutionProvider", "CPUExecutionProvider"]
             
             # Load ONNX sessions
             if not self.audio_onnx_path.exists():

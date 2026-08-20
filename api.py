@@ -693,6 +693,34 @@ async def get_feature_store_stats(
         )
 
 
+# ZKAEDI PRIME: Web3 KMS Key Delivery Endpoint
+import os
+from dotenv import load_dotenv
+
+@app.get("/api/v1/zk3d/enclave-key", response_model=Dict[str, str])
+async def get_enclave_key():
+    """Returns the AES-GCM Enclave Key for Unreal Engine decryption."""
+    # Ensure environment variables are loaded
+    load_dotenv()
+    
+    # In a real environment, this might trigger a Web3 read to a KMS contract.
+    # For now, it pulls the PRIVATE_KEY or a designated 32-byte hash to act as the Enclave Key.
+    private_key = os.getenv("PRIVATE_KEY", "0x9bbdcba17e3ee6b206d117f564bf0522107f173b3b27729b5ef92669fc2e1a40")
+    
+    # We strip the 0x and use the first 64 hex chars (32 bytes) as the AES key.
+    # We will encode it as Base64 or Hex for the Unreal Engine to consume.
+    clean_hex = private_key.replace("0x", "")
+    if len(clean_hex) < 64:
+        clean_hex = clean_hex.zfill(64)
+    else:
+        clean_hex = clean_hex[:64]
+        
+    return {
+        "status": "success",
+        "key_hex": clean_hex
+    }
+
+
 # WebSocket endpoint
 @app.websocket("/ws/{task_id}")
 async def websocket_endpoint(websocket: WebSocket, task_id: str):

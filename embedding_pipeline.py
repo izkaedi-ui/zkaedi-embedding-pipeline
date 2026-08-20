@@ -31,7 +31,89 @@ import numpy.typing as npt
 from sklearn.decomposition import PCA
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
+import scipy.signal
 from clap_onnx_extractor import ClapONNXExtractor
+
+class TopologicalAcousticExtractor:
+    def __init__(self, grid_x=144, grid_y=90, b=0.1, c=1.2, dt=0.06, steps=50):
+        self.NX = grid_x
+        self.NY = grid_y
+        self.b = b
+        self.c = c
+        self.dt = dt
+        self.steps = steps
+        
+    def extract_topological_features(self, waveform: np.ndarray, sr: int = 22050) -> np.ndarray:
+        if waveform is None or len(waveform) == 0:
+            return np.zeros(512, dtype=np.float64)
+            
+        if not np.all(np.isfinite(waveform)):
+            waveform = np.nan_to_num(waveform, nan=0.0, posinf=0.0, neginf=0.0)
+            
+        max_val = np.max(np.abs(waveform))
+        if max_val > 1e-12:
+            waveform = waveform / max_val
+        else:
+            return np.zeros(512, dtype=np.float64)
+            
+        try:
+            f, t, Zxx = scipy.signal.stft(waveform, fs=sr, nperseg=256, noverlap=192)
+            spectrogram = np.abs(Zxx[:self.NY, :self.NX])
+        except Exception:
+            spectrogram = np.zeros((self.NY, self.NX))
+            
+        spectrogram = np.pad(spectrogram, 
+                             ((0, max(0, self.NY - spectrogram.shape[0])), 
+                              (0, max(0, self.NX - spectrogram.shape[1]))),
+                             mode='constant')[:self.NY, :self.NX]
+                             
+        max_spec = np.max(spectrogram)
+        spectrogram = spectrogram / (max_spec + 1e-12)
+        
+        Ar = np.random.normal(0, 0.1, (self.NY, self.NX))
+        Ai = np.random.normal(0, 0.1, (self.NY, self.NX))
+        
+        for _ in range(self.steps):
+            lap_r = (np.roll(Ar, 1, axis=1) + np.roll(Ar, -1, axis=1) + 
+                     np.roll(Ar, 1, axis=0) + np.roll(Ar, -1, axis=0) - 4 * Ar)
+            lap_i = (np.roll(Ai, 1, axis=1) + np.roll(Ai, -1, axis=1) + 
+                     np.roll(Ai, 1, axis=0) + np.roll(Ai, -1, axis=0) - 4 * Ai)
+            
+            amp2 = Ar*Ar + Ai*Ai
+            
+            dAr = Ar + lap_r - self.b*lap_i - amp2*(Ar - self.c*Ai) + 0.5*spectrogram
+            dAi = Ai + lap_i + self.b*lap_r - amp2*(Ai + self.c*Ar)
+            
+            Ar += self.dt * dAr
+            Ar = np.clip(Ar, -10.0, 10.0)
+            Ai += self.dt * dAi
+            Ai = np.clip(Ai, -10.0, 10.0)
+            
+        phases = np.arctan2(Ai, Ar)
+        defects = []
+        
+        for y in range(self.NY - 1):
+            for x in range(self.NX - 1):
+                t0 = phases[y, x]
+                t1 = phases[y, x+1]
+                t2 = phases[y+1, x+1]
+                t3 = phases[y+1, x]
+                
+                d1 = np.angle(np.exp(1j * (t1 - t0)))
+                d2 = np.angle(np.exp(1j * (t2 - t1)))
+                d3 = np.angle(np.exp(1j * (t3 - t2)))
+                d4 = np.angle(np.exp(1j * (t0 - t3)))
+                
+                winding = np.round((d1 + d2 + d3 + d4) / (2 * np.pi))
+                if abs(winding) > 0.5:
+                    defects.append([x / self.NX, y / self.NY, np.sign(winding)])
+                    
+        flat_embedding = np.zeros(512, dtype=np.float64)
+        flat_defects = np.array(defects).flatten()
+        limit = min(512, len(flat_defects))
+        flat_embedding[:limit] = flat_defects[:limit]
+        
+        return flat_embedding
 
 # Type definitions for quantum precision
 FloatArray = npt.NDArray[np.floating]
@@ -464,7 +546,8 @@ class QuantumEmbeddingExtractor:
         cache_size: int = 1000,
         max_workers: int = 4,
         enable_caching: bool = True,
-        normalization_tolerance: float = NORMALIZATION_TOLERANCE
+        normalization_tolerance: float = NORMALIZATION_TOLERANCE,
+        extraction_mode: str = "clap"
     ):
         """
         Initialize quantum embedding extractor.
@@ -483,6 +566,8 @@ class QuantumEmbeddingExtractor:
         self.pca_path = pca_path
         self.max_workers = max_workers
         self.enable_caching = enable_caching
+        self.extraction_mode = extraction_mode
+        self.topological_extractor = TopologicalAcousticExtractor()
         
         # Initialize components
         self.normalizer = QuantumNormalizer(tolerance=normalization_tolerance)
@@ -607,6 +692,7 @@ class QuantumEmbeddingExtractor:
         self,
         audio_features: FloatArray,
         normalize: bool = True,
+        extraction_mode: Optional[str] = None,
         **kwargs
     ) -> Tuple[EmbeddingVector, ProcessingMetrics]:
         """
@@ -637,8 +723,9 @@ class QuantumEmbeddingExtractor:
             audio_features = await self._validate_input(audio_features, metrics)
             
             # Check cache
+            mode = extraction_mode or self.extraction_mode
             if self.cache:
-                cached_result = await self.cache.get(audio_features, normalize=normalize, **kwargs)
+                cached_result = await self.cache.get(audio_features, normalize=normalize, extraction_mode=mode, **kwargs)
                 if cached_result:
                     embedding, norm_error = cached_result
                     metrics.cache_hit = True
@@ -651,7 +738,7 @@ class QuantumEmbeddingExtractor:
                     return embedding, metrics
             
             # Extract embeddings
-            embedding = await self._process_features(audio_features, metrics, **kwargs)
+            embedding = await self._process_features(audio_features, metrics, extraction_mode=mode, **kwargs)
             
             # Normalize if requested
             normalization_error = 0.0
@@ -663,7 +750,7 @@ class QuantumEmbeddingExtractor:
             if self.cache:
                 await self.cache.set(
                     audio_features, embedding, normalization_error,
-                    normalize=normalize, **kwargs
+                    normalize=normalize, extraction_mode=mode, **kwargs
                 )
             
             # Finalize metrics
@@ -768,6 +855,7 @@ class QuantumEmbeddingExtractor:
         self, 
         audio_features: FloatArray, 
         metrics: ProcessingMetrics,
+        extraction_mode: Optional[str] = None,
         **kwargs
     ) -> EmbeddingVector:
         """Process audio features through the pipeline."""
@@ -791,7 +879,11 @@ class QuantumEmbeddingExtractor:
             # Otherwise, it's a 1D raw waveform input!
             waveform = audio_features.flatten()
             sampling_rate = kwargs.get("sampling_rate", 48000)
-            return self.clap_extractor.get_audio_embedding(waveform, sampling_rate=sampling_rate)
+            mode = extraction_mode or self.extraction_mode
+            if mode == "topological":
+                return self.topological_extractor.extract_topological_features(waveform, sr=sampling_rate)
+            else:
+                return self.clap_extractor.get_audio_embedding(waveform, sampling_rate=sampling_rate)
         
         # Run processing in thread pool
         embedding = await asyncio.get_event_loop().run_in_executor(

@@ -1,394 +1,281 @@
 #!/usr/bin/env python3
 """
-🚀 MONETIZED PRODUCTION DEPLOYMENT
-==================================
-Deploys all 7 cascade systems with monetization features:
-- Subscription tiers (Basic, Pro, Enterprise)
-- Usage-based billing
-- Premium features
-- Revenue tracking and analytics
-- Payment processing integration
+🚀 MONETIZED CASCADE DEPLOYMENT (Phase 1 Hardened Engine v2.4)
 """
 
 import os
 import sys
-import time
 import json
 import asyncio
 import logging
-from datetime import datetime, timedelta
+import argparse
 from typing import Dict, List, Optional, Any
-from dataclasses import dataclass
-from enum import Enum
-import uuid
-import hashlib
-import hmac
+from datetime import timezone
 
-# Import our cascade systems
-from cascade_error_handler import CascadeErrorHandler
-from cascade_fallback_system import CascadingFallbackSystem
-from cascade_circuit_breaker import CascadeCircuitBreaker
-from cascade_drift_detection import CascadeDriftDetection
-from cascade_control_plane_v4 import CascadeControlPlane
-from quantum_cascade_simulation import QuantumCascadeSimulation
-from auto_cascade_generator import AutoCascadeGenerator
-
-# Import optimization systems
-from cascade_optimizer import CascadeOptimizer
-from cascade_hardening import CascadeHardening
-from cascade_advanced_optimizer import (
-    CascadeQuantumOptimizer,
-    CascadeErrorResilienceManager,
-    CascadeFallbackOrchestrator,
-    CascadeCircuitBreakerOptimizer,
-    CascadeDriftDetectionOptimizer
+from monetization_models import (
+    SubscriptionTier,
+    BillingModel,
+    SubscriptionStatus,
+    utc_now,
+)
+from monetization_security import get_signing_secret, sanitize_for_logging
+from monetization_manager import MonetizationManager
+from deployment_contracts import (
+    DeployableSystem,
+    CascadeSystemAdapter,
+    create_system_adapter,
 )
 
-class SubscriptionTier(Enum):
-    BASIC = "basic"
-    PRO = "pro"
-    ENTERPRISE = "enterprise"
+logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(name)s: %(message)s")
+logger = logging.getLogger("monetized_production_deploy")
 
-class BillingModel(Enum):
-    SUBSCRIPTION = "subscription"
-    USAGE_BASED = "usage_based"
-    HYBRID = "hybrid"
-
-@dataclass
-class PricingTier:
-    name: str
-    monthly_price: float
-    annual_price: float
-    features: List[str]
-    limits: Dict[str, int]
-    cascade_access: List[str]
-
-@dataclass
-class UsageMetrics:
-    user_id: str
-    tier: SubscriptionTier
-    operations_count: int
-    cascade_usage: Dict[str, int]
-    memory_usage: float
-    error_count: int
-    revenue_generated: float
-    timestamp: datetime
-
-class MonetizationManager:
-    def __init__(self):
-        self.pricing_tiers = {
-            SubscriptionTier.BASIC: PricingTier(
-                name="Basic",
-                monthly_price=29.99,
-                annual_price=299.99,
-                features=["Basic Error Handling", "Simple Fallbacks", "Basic Monitoring"],
-                limits={"operations_per_month": 10000, "cascade_systems": 2},
-                cascade_access=["error_handler", "fallback_system"]
-            ),
-            SubscriptionTier.PRO: PricingTier(
-                name="Pro",
-                monthly_price=99.99,
-                annual_price=999.99,
-                features=["Advanced Error Handling", "Circuit Breakers", "Drift Detection", "Quantum Simulation"],
-                limits={"operations_per_month": 100000, "cascade_systems": 5},
-                cascade_access=["error_handler", "fallback_system", "circuit_breaker", "drift_detection", "quantum_simulation"]
-            ),
-            SubscriptionTier.ENTERPRISE: PricingTier(
-                name="Enterprise",
-                monthly_price=299.99,
-                annual_price=2999.99,
-                features=["All Cascade Systems", "Control Plane", "Auto Generator", "Custom Configurations"],
-                limits={"operations_per_month": 1000000, "cascade_systems": 7},
-                cascade_access=["error_handler", "fallback_system", "circuit_breaker", "drift_detection", "quantum_simulation", "control_plane", "auto_generator"]
-            )
-        }
-        self.active_subscriptions = {}
-        self.usage_tracking = {}
-        self.revenue_analytics = {
-            "total_revenue": 0.0,
-            "monthly_recurring_revenue": 0.0,
-            "subscription_count": 0,
-            "usage_revenue": 0.0
-        }
-    
-    def create_subscription(self, user_id: str, tier: SubscriptionTier, billing_model: BillingModel) -> Dict[str, Any]:
-        """Create a new subscription with API keys and access tokens"""
-        subscription_id = str(uuid.uuid4())
-        api_key = self._generate_api_key(user_id, tier)
-        access_token = self._generate_access_token(subscription_id)
-        
-        subscription = {
-            "subscription_id": subscription_id,
-            "user_id": user_id,
-            "tier": tier,
-            "billing_model": billing_model,
-            "api_key": api_key,
-            "access_token": access_token,
-            "created_at": datetime.now(),
-            "status": "active",
-            "usage": {
-                "operations_count": 0,
-                "cascade_usage": {},
-                "memory_usage": 0.0,
-                "error_count": 0
-            }
-        }
-        
-        self.active_subscriptions[subscription_id] = subscription
-        self._update_revenue_analytics(tier, billing_model)
-        
-        return subscription
-    
-    def _generate_api_key(self, user_id: str, tier: SubscriptionTier) -> str:
-        """Generate a secure API key"""
-        secret = "universal_faucet_secret_key_2024"
-        message = f"{user_id}:{tier.value}:{int(time.time())}"
-        signature = hmac.new(secret.encode(), message.encode(), hashlib.sha256).hexdigest()
-        return f"uf_{tier.value}_{signature[:16]}"
-    
-    def _generate_access_token(self, subscription_id: str) -> str:
-        """Generate an access token for API authentication"""
-        secret = "universal_faucet_access_secret_2024"
-        message = f"{subscription_id}:{int(time.time())}"
-        signature = hmac.new(secret.encode(), message.encode(), hashlib.sha256).hexdigest()
-        return f"access_{signature[:24]}"
-    
-    def _update_revenue_analytics(self, tier: SubscriptionTier, billing_model: BillingModel):
-        """Update revenue analytics"""
-        pricing = self.pricing_tiers[tier]
-        if billing_model == BillingModel.SUBSCRIPTION:
-            self.revenue_analytics["monthly_recurring_revenue"] += pricing.monthly_price
-        self.revenue_analytics["total_revenue"] += pricing.monthly_price
-        self.revenue_analytics["subscription_count"] += 1
-    
-    def track_usage(self, subscription_id: str, cascade_system: str, operations: int, memory_usage: float, errors: int):
-        """Track usage for billing and analytics"""
-        if subscription_id not in self.active_subscriptions:
-            return False
-        
-        subscription = self.active_subscriptions[subscription_id]
-        tier = subscription["tier"]
-        pricing = self.pricing_tiers[tier]
-        
-        # Update usage metrics
-        subscription["usage"]["operations_count"] += operations
-        subscription["usage"]["memory_usage"] = max(subscription["usage"]["memory_usage"], memory_usage)
-        subscription["usage"]["error_count"] += errors
-        
-        if cascade_system not in subscription["usage"]["cascade_usage"]:
-            subscription["usage"]["cascade_usage"][cascade_system] = 0
-        subscription["usage"]["cascade_usage"][cascade_system] += operations
-        
-        # Calculate usage-based billing
-        if subscription["billing_model"] in [BillingModel.USAGE_BASED, BillingModel.HYBRID]:
-            usage_revenue = self._calculate_usage_revenue(operations, tier)
-            self.revenue_analytics["usage_revenue"] += usage_revenue
-        
-        return True
-    
-    def _calculate_usage_revenue(self, operations: int, tier: SubscriptionTier) -> float:
-        """Calculate revenue from usage-based billing"""
-        base_rate = 0.001  # $0.001 per operation
-        tier_multiplier = {
-            SubscriptionTier.BASIC: 1.0,
-            SubscriptionTier.PRO: 0.8,
-            SubscriptionTier.ENTERPRISE: 0.6
-        }
-        return operations * base_rate * tier_multiplier[tier]
-    
-    def get_revenue_report(self) -> Dict[str, Any]:
-        """Generate comprehensive revenue report"""
-        return {
-            "total_revenue": self.revenue_analytics["total_revenue"],
-            "monthly_recurring_revenue": self.revenue_analytics["monthly_recurring_revenue"],
-            "usage_revenue": self.revenue_analytics["usage_revenue"],
-            "subscription_count": self.revenue_analytics["subscription_count"],
-            "active_subscriptions": len(self.active_subscriptions),
-            "tier_distribution": self._get_tier_distribution(),
-            "revenue_by_tier": self._get_revenue_by_tier()
-        }
-    
-    def _get_tier_distribution(self) -> Dict[str, int]:
-        """Get distribution of subscriptions by tier"""
-        distribution = {}
-        for subscription in self.active_subscriptions.values():
-            tier = subscription["tier"].value
-            distribution[tier] = distribution.get(tier, 0) + 1
-        return distribution
-    
-    def _get_revenue_by_tier(self) -> Dict[str, float]:
-        """Get revenue breakdown by tier"""
-        revenue_by_tier = {}
-        for subscription in self.active_subscriptions.values():
-            tier = subscription["tier"].value
-            pricing = self.pricing_tiers[subscription["tier"]]
-            revenue_by_tier[tier] = revenue_by_tier.get(tier, 0) + pricing.monthly_price
-        return revenue_by_tier
 
 class MonetizedProductionDeployer:
-    def __init__(self):
+    def __init__(self) -> None:
         self.monetization = MonetizationManager()
-        self.cascade_systems = {}
-        self.deployment_status = {}
-        self.performance_metrics = {}
-        
-    async def deploy_all_cascade_systems(self) -> Dict[str, Any]:
-        """Deploy all 7 cascade systems with monetization"""
-        print("🚀 MONETIZED PRODUCTION DEPLOYMENT")
-        print("=" * 50)
-        print(f"Deployment Time: {datetime.now()}")
-        print(f"Environment: Production with Monetization")
-        print()
-        
-        # Deploy each cascade system
+        self.cascade_systems: Dict[str, CascadeSystemAdapter] = {}
+        self.deployment_status: Dict[str, str] = {}
+        self.performance_metrics: Dict[str, Any] = {}
+
+    async def deploy_all_cascade_systems(self, seed_demo: bool = False) -> Dict[str, Any]:
+        env = os.getenv("ENVIRONMENT", "development").lower()
+        logger.info("🚀 MONETIZED CASCADE DEPLOYMENT INITIALIZING")
+        logger.info("==================================================")
+        logger.info(f"Environment: {env.upper()}")
+        logger.info(f"Deployment Time (UTC): {utc_now().isoformat()}")
+
+        signing_secret = get_signing_secret()
+
         systems_to_deploy = [
-            ("error_handler", self._deploy_error_handler),
-            ("fallback_system", self._deploy_fallback_system),
-            ("circuit_breaker", self._deploy_circuit_breaker),
-            ("drift_detection", self._deploy_drift_detection),
-            ("quantum_simulation", self._deploy_quantum_simulation),
-            ("control_plane", self._deploy_control_plane),
-            ("auto_generator", self._deploy_auto_generator)
+            ("error_handler", "cascade_error_handler", "CascadeErrorHandler"),
+            ("fallback_system", "cascade_fallback_system", "CascadingFallbackSystem"),
+            ("circuit_breaker", "cascade_circuit_breaker", "CascadeCircuitBreaker"),
+            ("drift_detection", "cascade_drift_detection", "CascadeDriftDetection"),
+            ("quantum_simulation", "quantum_cascade_simulation", "QuantumCascadeSimulation"),
+            ("control_plane", "cascade_control_plane_v4", "CascadeControlPlane"),
+            ("auto_generator", "auto_cascade_generator", "AutoCascadeGenerator"),
         ]
-        
-        deployment_results = {}
-        
-        for system_name, deploy_func in systems_to_deploy:
-            print(f"🔧 Deploying {system_name}...")
+
+        total_manifest_count = len(systems_to_deploy)
+        deployment_results: Dict[str, Any] = {}
+        initialized_systems: List[str] = []
+        primary_failure: Optional[str] = None
+        aborted = False
+
+        for system_name, module_name, class_name in systems_to_deploy:
+            if aborted:
+                deployment_results[system_name] = {
+                    "status": "not_attempted",
+                    "reason": "blocked_by_prior_failure",
+                }
+                self.deployment_status[system_name] = "not_attempted"
+                continue
+
+            logger.info(f"🔧 Deploying system component: '{system_name}'...")
+            adapter: Optional[CascadeSystemAdapter] = None
             try:
-                result = await deploy_func()
-                deployment_results[system_name] = result
+                adapter = self._instantiate_system(system_name, module_name, class_name)
+                await adapter.initialize()
+
+                health = await adapter.health_check()
+                if health.get("status") != "healthy":
+                    raise RuntimeError(f"Health check failed for '{system_name}': {health.get('reason', 'unhealthy')}")
+
+                self.cascade_systems[system_name] = adapter
                 self.deployment_status[system_name] = "deployed"
-                print(f"   ✅ {system_name} deployed successfully")
+                initialized_systems.append(system_name)
+
+                deployment_results[system_name] = {
+                    "status": "deployed",
+                    "provenance": {
+                        "component_class": adapter.component_class,
+                        "is_fake": adapter.is_fake,
+                        "declared_module_version": adapter.declared_module_version,
+                        "declared_build_id": adapter.declared_build_id,
+                    },
+                    "health": health,
+                }
+                logger.info(f"   ✅ '{system_name}' deployed successfully. [is_fake={adapter.is_fake}]")
+
             except Exception as e:
-                deployment_results[system_name] = {"error": str(e)}
+                primary_failure = f"Component '{system_name}' deployment failed: {str(e)}"
+                logger.error(f"   ❌ {primary_failure}")
                 self.deployment_status[system_name] = "failed"
-                print(f"   ❌ {system_name} deployment failed: {e}")
-        
-        # Initialize monetization with sample subscriptions
-        await self._initialize_monetization()
-        
-        # Generate deployment report
-        report = self._generate_deployment_report(deployment_results)
-        
-        print("\n📊 MONETIZATION STATUS")
-        print("=" * 30)
-        revenue_report = self.monetization.get_revenue_report()
-        print(f"Total Revenue: ${revenue_report['total_revenue']:.2f}")
-        print(f"Monthly Recurring Revenue: ${revenue_report['monthly_recurring_revenue']:.2f}")
-        print(f"Active Subscriptions: {revenue_report['active_subscriptions']}")
-        print(f"Subscription Count: {revenue_report['subscription_count']}")
-        
+
+                cleanup_info = {"attempted": False, "status": "not_needed"}
+                if adapter is not None and system_name not in initialized_systems:
+                    cleanup_info["attempted"] = True
+                    try:
+                        await adapter.shutdown()
+                        cleanup_info["status"] = "succeeded"
+                    except Exception as cleanup_err:
+                        logger.error(f"Failed to clean up '{system_name}' after failed health check: {cleanup_err}")
+                        cleanup_info["status"] = "failed"
+                        cleanup_info["error"] = str(cleanup_err)
+
+                deployment_results[system_name] = {
+                    "status": "failed",
+                    "error": str(e),
+                    "cleanup": cleanup_info,
+                }
+
+                logger.warning(f"⚠️ Triggering deployment rollback due to failure in '{system_name}'...")
+                rollback_errors = await self._rollback_deployments(initialized_systems, deployment_results)
+                if rollback_errors:
+                    deployment_results["_rollback_errors"] = rollback_errors
+                aborted = True
+
+        if seed_demo:
+            if env == "production":
+                logger.warning("⚠️ Ignoring --seed-demo flag: Demo seeding is forbidden in production environment.")
+            else:
+                await self._seed_demo_subscriptions()
+
+        report = self._generate_deployment_report(deployment_results, total_manifest_count, primary_failure)
         return report
-    
-    async def _deploy_error_handler(self) -> Dict[str, Any]:
-        """Deploy error handler with monetization"""
-        handler = CascadeErrorHandler()
-        return {
-            "status": "deployed",
-            "features": ["error_classification", "recovery_strategies", "monitoring"],
-            "monetization": "usage_tracking_enabled"
-        }
-    
-    async def _deploy_fallback_system(self) -> Dict[str, Any]:
-        """Deploy fallback system with monetization"""
-        fallback = CascadingFallbackSystem()
-        return {
-            "status": "deployed",
-            "features": ["tiered_fallbacks", "reverse_recovery", "idempotency"],
-            "monetization": "tier_based_access"
-        }
-    
-    async def _deploy_circuit_breaker(self) -> Dict[str, Any]:
-        """Deploy circuit breaker with monetization"""
-        breaker = CascadeCircuitBreaker()
-        return {
-            "status": "deployed",
-            "features": ["adaptive_thresholds", "bulkheads", "hedging"],
-            "monetization": "premium_feature"
-        }
-    
-    async def _deploy_drift_detection(self) -> Dict[str, Any]:
-        """Deploy drift detection with monetization"""
-        detector = CascadeDriftDetection()
-        return {
-            "status": "deployed",
-            "features": ["bayesian_belief", "adaptive_mitigation", "forecasting"],
-            "monetization": "enterprise_feature"
-        }
-    
-    async def _deploy_quantum_simulation(self) -> Dict[str, Any]:
-        """Deploy quantum simulation with monetization"""
-        quantum = QuantumCascadeSimulation()
-        return {
-            "status": "deployed",
-            "features": ["quantum_operators", "coherence_metrics", "ml_predictions"],
-            "monetization": "premium_feature"
-        }
-    
-    async def _deploy_control_plane(self) -> Dict[str, Any]:
-        """Deploy control plane with monetization"""
-        control = CascadeControlPlane()
-        return {
-            "status": "deployed",
-            "features": ["probabilistic_belief", "causal_attribution", "mitigation_policy"],
-            "monetization": "enterprise_feature"
-        }
-    
-    async def _deploy_auto_generator(self) -> Dict[str, Any]:
-        """Deploy auto generator with monetization"""
-        generator = AutoCascadeGenerator()
-        return {
-            "status": "deployed",
-            "features": ["dsl_compiler", "template_synthesis", "policy_compiler"],
-            "monetization": "enterprise_feature"
-        }
-    
-    async def _initialize_monetization(self):
-        """Initialize sample subscriptions for demonstration"""
-        # Create sample subscriptions
+
+    def _instantiate_system(self, system_name: str, module_name: str, class_name: str) -> CascadeSystemAdapter:
+        env = os.getenv("ENVIRONMENT", "development").lower()
+        allow_fake = os.getenv("ALLOW_FAKE_CASCADE_COMPONENTS", "false").lower() == "true"
+        requested_root = module_name.split(".", 1)[0]
+        
+        try:
+            import importlib
+            mod = importlib.import_module(module_name)
+        except ModuleNotFoundError as err:
+            # Check root module to prevent masking missing transitive dependencies!
+            if err.name not in {module_name, requested_root}:
+                raise RuntimeError(
+                    f"Module '{module_name}' exists but transitive dependency '{err.name}' is missing ({err})"
+                ) from err
+
+            if env == "production":
+                raise RuntimeError(
+                    f"CRITICAL PRODUCTION DEPLOYMENT FAILURE: Mandatory module '{module_name}' missing in production environment."
+                ) from err
+
+            if not allow_fake:
+                raise RuntimeError(
+                    f"Module '{module_name}' is missing. To allow mock substitution in development, set ALLOW_FAKE_CASCADE_COMPONENTS=true."
+                ) from err
+
+            logger.warning(f"DEV MODE WARNING: Missing module '{module_name}' ({err}). Creating mock adapter contract.")
+
+            class MockCascadeComponent:
+                def initialize(self) -> None:
+                    pass
+
+                def health_check(self) -> Dict[str, Any]:
+                    return {"status": "healthy", "mock": True}
+
+                def shutdown(self) -> None:
+                    pass
+
+            return create_system_adapter(system_name, MockCascadeComponent, is_fake=True)
+
+        try:
+            cls = getattr(mod, class_name)
+        except AttributeError as attr_err:
+            raise RuntimeError(f"Class '{class_name}' not found in module '{module_name}'") from attr_err
+
+        return create_system_adapter(system_name, cls, is_fake=False)
+
+    async def _rollback_deployments(
+        self,
+        system_names: List[str],
+        deployment_results: Dict[str, Any],
+    ) -> Dict[str, str]:
+        rollback_errors: Dict[str, str] = {}
+        for name in reversed(system_names):
+            if name in self.cascade_systems:
+                logger.info(f"   🛑 Rolling back '{name}'...")
+                try:
+                    await self.cascade_systems[name].shutdown()
+                    del self.cascade_systems[name]
+                    self.deployment_status[name] = "rolled_back"
+                    if name in deployment_results and isinstance(deployment_results[name], dict):
+                        deployment_results[name]["status"] = "rolled_back"
+                except Exception as rollback_err:
+                    err_msg = f"Rollback failed for '{name}': {rollback_err}"
+                    logger.error(f"   ❌ {err_msg}")
+                    rollback_errors[name] = str(rollback_err)
+                    if name in deployment_results and isinstance(deployment_results[name], dict):
+                        deployment_results[name]["status"] = "rollback_failed"
+        return rollback_errors
+
+    async def _seed_demo_subscriptions(self) -> None:
+        logger.info("   📊 Seeding demo subscriptions (--seed-demo enabled)...")
         sample_users = [
             ("user_basic_1", SubscriptionTier.BASIC, BillingModel.SUBSCRIPTION),
             ("user_pro_1", SubscriptionTier.PRO, BillingModel.HYBRID),
             ("user_enterprise_1", SubscriptionTier.ENTERPRISE, BillingModel.USAGE_BASED),
-            ("user_pro_2", SubscriptionTier.PRO, BillingModel.SUBSCRIPTION),
-            ("user_enterprise_2", SubscriptionTier.ENTERPRISE, BillingModel.HYBRID)
         ]
-        
+
         for user_id, tier, billing_model in sample_users:
-            subscription = self.monetization.create_subscription(user_id, tier, billing_model)
-            print(f"   📊 Created {tier.value} subscription for {user_id}")
-    
-    def _generate_deployment_report(self, results: Dict[str, Any]) -> Dict[str, Any]:
-        """Generate comprehensive deployment report"""
-        successful_deployments = sum(1 for r in results.values() if r.get("status") == "deployed")
-        total_systems = len(results)
-        
+            sub, cred = self.monetization.create_subscription(user_id, tier, billing_model)
+            logger.info(f"      Created demo subscription [{sub.subscription_id[:8]}] for {user_id} ({tier.value})")
+
+    def _generate_deployment_report(
+        self,
+        results: Dict[str, Any],
+        total_manifest_count: int,
+        primary_failure: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        env = os.getenv("ENVIRONMENT", "development").lower()
+        successful_deployments = sum(1 for r in results.values() if isinstance(r, dict) and r.get("status") == "deployed")
+        success_rate = (successful_deployments / total_manifest_count * 100.0) if total_manifest_count > 0 else 0.0
+
+        all_real = all(
+            isinstance(r, dict) and r.get("provenance", {}).get("is_fake") is False
+            for r in results.values()
+            if isinstance(r, dict) and r.get("status") == "deployed"
+        )
+
+        lifecycle_checks_passed = (successful_deployments == total_manifest_count and primary_failure is None)
+
+        is_production_release_eligible = (
+            env == "production"
+            and lifecycle_checks_passed
+            and all_real
+            and False
+        )
+
         return {
             "deployment_summary": {
-                "total_systems": total_systems,
+                "environment": env,
+                "total_systems": total_manifest_count,
                 "successful_deployments": successful_deployments,
-                "success_rate": (successful_deployments / total_systems) * 100,
-                "deployment_time": datetime.now().isoformat()
+                "success_rate": round(success_rate, 2),
+                "deployment_time": utc_now().isoformat(),
+                "primary_failure": primary_failure,
+                "lifecycle_checks_passed": lifecycle_checks_passed,
+                "is_production_release_eligible": is_production_release_eligible,
             },
-            "system_status": results,
+            "system_status": sanitize_for_logging(results),
             "monetization_status": self.monetization.get_revenue_report(),
-            "performance_metrics": self.performance_metrics
+            "performance_metrics": self.performance_metrics,
         }
 
-async def main():
-    """Main deployment function"""
+
+async def main() -> Dict[str, Any]:
+    parser = argparse.ArgumentParser(description="Monetized Production Deployer")
+    parser.add_argument("--seed-demo", action="store_true", help="Seed sample demo subscriptions for testing")
+    args = parser.parse_args()
+
     deployer = MonetizedProductionDeployer()
-    report = await deployer.deploy_all_cascade_systems()
-    
-    print("\n🎉 MONETIZED PRODUCTION DEPLOYMENT COMPLETE!")
+    report = await deployer.deploy_all_cascade_systems(seed_demo=args.seed_demo)
+
+    print("\n🎉 DEPLOYMENT EXECUTION SUMMARY")
     print("=" * 50)
-    print(f"✅ {report['deployment_summary']['successful_deployments']}/{report['deployment_summary']['total_systems']} systems deployed")
-    print(f"📊 Success Rate: {report['deployment_summary']['success_rate']:.1f}%")
-    print(f"💰 Revenue Generated: ${report['monetization_status']['total_revenue']:.2f}")
+    print(f"Environment: {report['deployment_summary']['environment'].upper()}")
+    print(f"✅ Deployed: {report['deployment_summary']['successful_deployments']}/{report['deployment_summary']['total_systems']} systems")
+    print(f"📊 Lifecycle Checks Passed: {report['deployment_summary']['lifecycle_checks_passed']}")
+    print(f"💰 Net Recorded Ledger Amount: ${report['monetization_status']['total_revenue']}")
     print(f"👥 Active Subscriptions: {report['monetization_status']['active_subscriptions']}")
-    
+    print(f"Production Release Eligible: {report['deployment_summary']['is_production_release_eligible']}")
+
     return report
 
+
 if __name__ == "__main__":
-    asyncio.run(main()) 
+    asyncio.run(main())

@@ -1,0 +1,196 @@
+<h2 class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Two coupled Hamiltonian fields generating spiral waves, visualized by thousands of particles flowing along energy contours</h2>
+<div style="padding:0.5rem 0;">
+<div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+<button id="b-spiral">Nucleate spirals</button>
+<button id="b-turb">Turbulence</button>
+<button id="b-still">Still water</button>
+<button id="b-clear">Reset field</button>
+</div>
+<div style="background:#05060c; border-radius:var(--border-radius-lg); overflow:hidden; border:0.5px solid var(--color-border-tertiary);">
+<canvas id="flow" style="display:block; width:100%; cursor:crosshair; touch-action:none;"></canvas>
+</div>
+<div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; margin:12px 0;">
+<div style="background:var(--color-background-secondary); border-radius:var(--border-radius-md); padding:0.75rem 1rem;">
+<div style="font-size:12px; color:var(--color-text-secondary);">Regime</div>
+<div id="regime" style="font-size:18px; font-weight:500;">—</div>
+</div>
+<div style="background:var(--color-background-secondary); border-radius:var(--border-radius-md); padding:0.75rem 1rem;">
+<div style="font-size:12px; color:var(--color-text-secondary);">Excited fraction</div>
+<div id="exc" style="font-size:18px; font-weight:500;">0%</div>
+</div>
+<div style="background:var(--color-background-secondary); border-radius:var(--border-radius-md); padding:0.75rem 1rem;">
+<div style="font-size:12px; color:var(--color-text-secondary);">Mean circulation</div>
+<div id="circ" style="font-size:18px; font-weight:500;">0.000</div>
+</div>
+</div>
+<div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:8px 24px;">
+<div style="display:flex; align-items:center; gap:10px;">
+<label style="font-size:13px; color:var(--color-text-secondary); min-width:96px;">η recursion</label>
+<input type="range" id="s-eta" min="0" max="0.8" step="0.01" value="0.4" style="flex:1;">
+<span id="s-eta-v" style="font-size:13px; font-weight:500; min-width:36px; text-align:right;">0.40</span>
+</div>
+<div style="display:flex; align-items:center; gap:10px;">
+<label style="font-size:13px; color:var(--color-text-secondary); min-width:96px;">κ field coupling</label>
+<input type="range" id="s-kap" min="0.02" max="0.2" step="0.005" value="0.08" style="flex:1;">
+<span id="s-kap-v" style="font-size:13px; font-weight:500; min-width:36px; text-align:right;">0.08</span>
+</div>
+<div style="display:flex; align-items:center; gap:10px;">
+<label style="font-size:13px; color:var(--color-text-secondary); min-width:96px;">D diffusion</label>
+<input type="range" id="s-dif" min="0.1" max="1.4" step="0.02" value="0.9" style="flex:1;">
+<span id="s-dif-v" style="font-size:13px; font-weight:500; min-width:36px; text-align:right;">0.90</span>
+</div>
+<div style="display:flex; align-items:center; gap:10px;">
+<label style="font-size:13px; color:var(--color-text-secondary); min-width:96px;">ε noise</label>
+<input type="range" id="s-eps" min="0" max="0.15" step="0.005" value="0.02" style="flex:1;">
+<span id="s-eps-v" style="font-size:13px; font-weight:500; min-width:36px; text-align:right;">0.02</span>
+</div>
+</div>
+<div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
+<button onclick="sendPrompt('Explain the spiral wave cores I am seeing — why do they form and what is the PRIME recursion doing to them?')">Why do spirals form? ↗</button>
+<button onclick="sendPrompt('Take this two-field flow even further — what is the next level of mathematical beauty above coupled FHN with contour advection?')">Go deeper ↗</button>
+</div>
+</div>
+<script>
+(function(){
+const NX=120, NY=74;
+const cv=document.getElementById('flow'), ctx=cv.getContext('2d');
+const cssW=cv.parentElement.clientWidth||680, cssH=Math.round(cssW*0.6);
+cv.width=cssW; cv.height=cssH; cv.style.height=cssH+'px';
+const SX=cssW/NX, SY=cssH/NY;
+let u=new Float32Array(NX*NY), v=new Float32Array(NX*NY), un=new Float32Array(NX*NY);
+let eta=0.4, gam=0.6, kap=0.08, D=0.9, eps=0.02, beta=0.1;
+const a=0.7, b=0.8, dt=0.22;
+const GAUSS_SIZE=8192, gaussNoise=new Float32Array(GAUSS_SIZE);
+let gaussIdx=0;
+for(let i=0;i<GAUSS_SIZE;i++){
+  let x=0,y=0;
+  while(!x)x=Math.random();
+  while(!y)y=Math.random();
+  gaussNoise[i]=Math.sqrt(-2*Math.log(x))*Math.cos(6.2831853*y);
+}
+function gauss(){
+  const val=gaussNoise[gaussIdx];
+  gaussIdx=(gaussIdx+1)&8191;
+  return val;
+}
+function idx(x,y){return ((y+NY)%NY)*NX+((x+NX)%NX);}
+function seedSpirals(n){
+  for(let k=0;k<n;k++){
+    const cx=10+Math.random()*(NX-20)|0, cy=8+Math.random()*(NY-16)|0;
+    const ang=Math.random()*6.2831853;
+    for(let dy=-9;dy<=9;dy++)for(let dx=-9;dx<=9;dx++){
+      const r=Math.sqrt(dx*dx+dy*dy); if(r>9)continue;
+      const th=Math.atan2(dy,dx)-ang;
+      const i=idx(cx+dx,cy+dy);
+      if(Math.cos(th)>0.2)u[i]=1.8;
+      if(Math.sin(th)>0.2)v[i]=1.2;
+    }
+  }
+}
+function clearField(){u.fill(-1.2); v.fill(-0.62);}
+clearField(); seedSpirals(3);
+const NP=1900, px=new Float32Array(NP), py=new Float32Array(NP), age=new Float32Array(NP);
+for(let i=0;i<NP;i++){px[i]=Math.random()*NX; py[i]=Math.random()*NY; age[i]=Math.random()*200;}
+function sampleU(x,y){
+  const x0=Math.floor(x), y0=Math.floor(y), fx=x-x0, fy=y-y0;
+  const x1=(x0+1)===NX?0:x0+1;
+  const y1=(y0+1)===NY?0:y0+1;
+  const r0=y0*NX, r1=y1*NX;
+  return u[r0+x0]*(1-fx)*(1-fy)+u[r0+x1]*fx*(1-fy)+u[r1+x0]*(1-fx)*fy+u[r1+x1]*fx*fy;
+}
+const PAL_SIZE=256;
+const rPal=new Uint8Array(PAL_SIZE), gPal=new Uint8Array(PAL_SIZE), bPal=new Uint8Array(PAL_SIZE);
+(function(){
+  function originalPal(t){
+    t=Math.max(0,Math.min(1,t));
+    let r,g,b2;
+    if(t<0.33){const s=t/0.33; r=15+30*s; g=80+150*s; b2=160+95*s;}
+    else if(t<0.66){const s=(t-0.33)/0.33; r=45+185*s; g=230-180*s; b2=255-55*s;}
+    else{const s=(t-0.66)/0.34; r=230+25*s; g=50+150*s; b2=200-150*s;}
+    return [r|0,g|0,b2|0];
+  }
+  for(let i=0;i<PAL_SIZE;i++){
+    const rgb=originalPal(i/(PAL_SIZE-1));
+    rPal[i]=rgb[0]; gPal[i]=rgb[1]; bPal[i]=rgb[2];
+  }
+})();
+function pal(t){
+  let idx=(t*255)|0;
+  if(idx<0)idx=0;else if(idx>=256)idx=255;
+  return [rPal[idx], gPal[idx], bPal[idx]];
+}
+ctx.fillStyle='#05060c'; ctx.fillRect(0,0,cssW,cssH);
+let frame=0;
+function step(){
+  frame++;
+  for(let y=0;y<NY;y++)for(let x=0;x<NX;x++){
+    const i=y*NX+x;
+    const uu=u[i], vv=v[i];
+    const lap=u[idx(x+1,y)]+u[idx(x-1,y)]+u[idx(x,y+1)]+u[idx(x,y-1)]-4*uu;
+    const sig=1/(1+Math.exp(-gam*uu));
+    const prime=eta*uu*sig*0.12;
+    const nz=eps*gauss()*(1+beta*Math.abs(uu));
+    un[i]=uu+dt*(uu-uu*uu*uu/3-vv+D*lap)+prime+nz;
+    v[i]=vv+dt*kap*(uu+a-b*vv);
+  }
+  const tmp=u; u=un; un=tmp;
+  ctx.fillStyle='rgba(5,6,12,0.085)'; ctx.fillRect(0,0,cssW,cssH);
+  ctx.lineWidth=1.1;
+  let circSum=0, excited=0;
+  for(let i=0;i<u.length;i++)if(u[i]>0.5)excited++;
+  for(let i=0;i<NP;i++){
+    const x=px[i], y=py[i];
+    const gx=sampleU(x+0.7,y)-sampleU(x-0.7,y);
+    const gy=sampleU(x,y+0.7)-sampleU(x,y-0.7);
+    let vx=gy*2.4-gx*0.25, vy=-gx*2.4-gy*0.25;
+    const sp=Math.sqrt(vx*vx+vy*vy);
+    circSum+=sp;
+    if(sp>1.6){vx*=1.6/sp; vy*=1.6/sp;}
+    const nx=x+vx, ny=y+vy;
+    const val=sampleU(x,y);
+    const c=pal((val+2.1)/4.2);
+    const al=Math.min(0.85,0.18+sp*0.5);
+    ctx.strokeStyle='rgba('+c[0]+','+c[1]+','+c[2]+','+al.toFixed(2)+')';
+    ctx.beginPath();
+    ctx.moveTo(x*SX,y*SY);
+    let dx2=nx-x, dy2=ny-y;
+    if(Math.abs(dx2)<NX/2&&Math.abs(dy2)<NY/2){ctx.lineTo(nx*SX,ny*SY);ctx.stroke();}
+    px[i]=(nx+NX)%NX; py[i]=(ny+NY)%NY;
+    age[i]++;
+    if(age[i]>240||sp<0.004){px[i]=Math.random()*NX;py[i]=Math.random()*NY;age[i]=0;}
+  }
+  if(frame%12===0){
+    const ef=excited/u.length, mc=circSum/NP;
+    document.getElementById('exc').textContent=Math.round(ef*100)+'%';
+    document.getElementById('circ').textContent=mc.toFixed(3);
+    let rg='Quiescent';
+    if(mc>0.45)rg='Turbulent';
+    else if(mc>0.12&&ef>0.08)rg='Spiral waves';
+    else if(mc>0.04)rg='Traveling fronts';
+    document.getElementById('regime').textContent=rg;
+  }
+  requestAnimationFrame(step);
+}
+function stir(e){
+  const r=cv.getBoundingClientRect();
+  const fx=(e.clientX-r.left)/r.width*NX, fy=(e.clientY-r.top)/r.height*NY;
+  for(let dy=-5;dy<=5;dy++)for(let dx=-5;dx<=5;dx++){
+    const rr=dx*dx+dy*dy; if(rr>25)continue;
+    const i=idx(Math.round(fx)+dx,Math.round(fy)+dy);
+    if(dx<0)u[i]=1.9; else v[i]=1.3;
+  }
+}
+let dn=false;
+cv.addEventListener('pointerdown',e=>{dn=true;stir(e);});
+cv.addEventListener('pointermove',e=>{if(dn)stir(e);});
+window.addEventListener('pointerup',()=>dn=false);
+function bind(id,fn){const el=document.getElementById(id),o=document.getElementById(id+'-v');el.addEventListener('input',()=>{const x=parseFloat(el.value);fn(x);o.textContent=x.toFixed(2);});}
+bind('s-eta',x=>eta=x); bind('s-kap',x=>kap=x); bind('s-dif',x=>D=x); bind('s-eps',x=>eps=x);
+function setS(id,x){document.getElementById(id).value=x;document.getElementById(id+'-v').textContent=x.toFixed(2);}
+document.getElementById('b-spiral').onclick=()=>{seedSpirals(4);};
+document.getElementById('b-turb').onclick=()=>{eta=0.65;eps=0.12;D=0.5;kap=0.12;setS('s-eta',0.65);setS('s-eps',0.12);setS('s-dif',0.5);setS('s-kap',0.12);seedSpirals(6);};
+document.getElementById('b-still').onclick=()=>{eta=0.2;eps=0.005;D=1.2;kap=0.06;setS('s-eta',0.2);setS('s-eps',0.01);setS('s-dif',1.2);setS('s-kap',0.06);};
+document.getElementById('b-clear').onclick=()=>{clearField();ctx.fillStyle='#05060c';ctx.fillRect(0,0,cssW,cssH);};
+step();
+})();
+</script>

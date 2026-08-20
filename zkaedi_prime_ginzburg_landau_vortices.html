@@ -1,0 +1,299 @@
+<h2 class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Complex Ginzburg-Landau field simulation showing quantized vortices with live topological charge detection, phase rendered as color and amplitude as brightness</h2>
+<div style="padding:0.5rem 0;">
+<div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+<button id="g-lattice">Spiral lattice</button>
+<button id="g-chaos">Defect chaos</button>
+<button id="g-phase">Phase turbulence</button>
+<button id="g-nls">Quantum limit</button>
+<button id="g-reset">Recondense</button>
+</div>
+<div style="background:#04050a; border-radius:var(--border-radius-lg); overflow:hidden; border:0.5px solid var(--color-border-tertiary);">
+<canvas id="cgl" style="display:block; width:100%; cursor:crosshair; touch-action:none;"></canvas>
+</div>
+<div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:12px; margin:12px 0;">
+<div style="background:var(--color-background-secondary); border-radius:var(--border-radius-md); padding:0.75rem 1rem;">
+<div style="font-size:12px; color:var(--color-text-secondary);">Regime</div>
+<div id="g-regime" style="font-size:17px; font-weight:500;">—</div>
+</div>
+<div style="background:var(--color-background-secondary); border-radius:var(--border-radius-md); padding:0.75rem 1rem;">
+<div style="font-size:12px; color:var(--color-text-secondary);">Vortices + / −</div>
+<div id="g-def" style="font-size:17px; font-weight:500;">0 / 0</div>
+</div>
+<div style="background:var(--color-background-secondary); border-radius:var(--border-radius-md); padding:0.75rem 1rem;">
+<div style="font-size:12px; color:var(--color-text-secondary);">Net charge</div>
+<div id="g-net" style="font-size:17px; font-weight:500;">0</div>
+</div>
+<div style="background:var(--color-background-secondary); border-radius:var(--border-radius-md); padding:0.75rem 1rem;">
+<div style="font-size:12px; color:var(--color-text-secondary);">1 + bc</div>
+<div id="g-bf" style="font-size:17px; font-weight:500;">1.00</div>
+</div>
+</div>
+<div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:8px 24px;">
+<div style="display:flex; align-items:center; gap:10px;">
+<label style="font-size:13px; color:var(--color-text-secondary); min-width:110px;">b dispersion</label>
+<input type="range" id="g-b" min="-3" max="3" step="0.05" value="0" style="flex:1;">
+<span id="g-b-v" style="font-size:13px; font-weight:500; min-width:42px; text-align:right;">0.00</span>
+</div>
+<div style="display:flex; align-items:center; gap:10px;">
+<label style="font-size:13px; color:var(--color-text-secondary); min-width:110px;">c nonlinear phase</label>
+<input type="range" id="g-c" min="-3" max="3" step="0.05" value="1.0" style="flex:1;">
+<span id="g-c-v" style="font-size:13px; font-weight:500; min-width:42px; text-align:right;">1.00</span>
+</div>
+<div style="display:flex; align-items:center; gap:10px;">
+<label style="font-size:13px; color:var(--color-text-secondary); min-width:110px;">η recursion</label>
+<input type="range" id="g-eta" min="0" max="0.8" step="0.01" value="0.4" style="flex:1;">
+<span id="g-eta-v" style="font-size:13px; font-weight:500; min-width:42px; text-align:right;">0.40</span>
+</div>
+<div style="display:flex; align-items:center; gap:10px;">
+<label style="font-size:13px; color:var(--color-text-secondary); min-width:110px;">ε noise</label>
+<input type="range" id="g-eps" min="0" max="0.08" step="0.002" value="0.006" style="flex:1;">
+<span id="g-eps-v" style="font-size:13px; font-weight:500; min-width:42px; text-align:right;">0.01</span>
+</div>
+</div>
+<div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
+<button onclick="sendPrompt('I crossed the Benjamin-Feir line in the vortex widget — walk me through exactly what destabilized and how it connects to the Wilson-Fisher fixed point in my Dream Engine')">Connect to Wilson-Fisher ↗</button>
+<button onclick="sendPrompt('What is the rung above complex Ginzburg-Landau — curved manifolds, nonabelian fields, or persistent homology of the phase field?')">The rung above ↗</button>
+</div>
+</div>
+<script>
+(function(){
+class TopologicalSynth {
+  constructor() {
+    this.ctx = null;
+    this.masterGain = null;
+    this.initialized = false;
+  }
+  initialize() {
+    if (this.initialized) return;
+    try {
+      this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+      this.masterGain = this.ctx.createGain();
+      this.masterGain.gain.setValueAtTime(0.25, this.ctx.currentTime);
+      this.masterGain.connect(this.ctx.destination);
+      this.initialized = true;
+    } catch(e) {
+      console.error("Web Audio fail:", e);
+    }
+  }
+  resumeContext() {
+    this.initialize();
+    if (this.ctx && this.ctx.state === 'suspended') {
+      this.ctx.resume();
+    }
+  }
+  triggerVortexEvent(x, y, charge, type) {
+    this.initialize();
+    this.resumeContext();
+    if (!this.ctx) return;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    const panner = this.ctx.createStereoPanner();
+    const panVal = Math.max(-1, Math.min(1, (x * 2) - 1));
+    panner.pan.setValueAtTime(panVal, this.ctx.currentTime);
+    const baseFreq = 200 + (1 - y) * 600;
+    if (type === "annihilation") {
+      osc.frequency.setValueAtTime(baseFreq, this.ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(baseFreq * 0.5, this.ctx.currentTime + 0.15);
+    } else {
+      osc.frequency.setValueAtTime(baseFreq * 0.5, this.ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(baseFreq, this.ctx.currentTime + 0.1);
+    }
+    osc.type = charge > 0 ? 'sine' : 'triangle';
+    osc.connect(gain);
+    gain.connect(panner);
+    panner.connect(this.masterGain);
+    const now = this.ctx.currentTime;
+    gain.gain.setValueAtTime(0.0, now);
+    if (type === "birth") {
+      gain.gain.linearRampToValueAtTime(0.12, now + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.03, now + 0.1);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.25);
+      osc.start(now);
+      osc.stop(now + 0.3);
+    } else {
+      gain.gain.linearRampToValueAtTime(0.15, now + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.12);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.2);
+      osc.start(now);
+      osc.stop(now + 0.25);
+    }
+  }
+}
+const synth = new TopologicalSynth();
+const NX=144, NY=90;
+const cv=document.getElementById('cgl'), ctx=cv.getContext('2d');
+const cssW=cv.parentElement.clientWidth||680, cssH=Math.round(cssW*NY/NX);
+cv.width=cssW; cv.height=cssH; cv.style.height=cssH+'px';
+const off=document.createElement('canvas'); off.width=NX; off.height=NY;
+const octx=off.getContext('2d'); const img=octx.createImageData(NX,NY);
+let Ar=new Float32Array(NX*NY), Ai=new Float32Array(NX*NY);
+let Br=new Float32Array(NX*NY), Bi=new Float32Array(NX*NY);
+let amp2=new Float32Array(NX*NY);
+let prevDefects = [];
+let b=0.0, c=1.0, eta=0.4, gam=1.2, eps=0.006, beta=0.1;
+const dt=0.06;
+const GAUSS_SIZE=8192, gaussNoise=new Float32Array(GAUSS_SIZE);
+let gaussIdx=0;
+for(let i=0;i<GAUSS_SIZE;i++){
+  let x=0,y=0;
+  while(!x)x=Math.random();
+  while(!y)y=Math.random();
+  gaussNoise[i]=Math.sqrt(-2*Math.log(x))*Math.cos(6.2831853*y);
+}
+function gauss(){
+  const val=gaussNoise[gaussIdx];
+  gaussIdx=(gaussIdx+1)&8191;
+  return val;
+}
+function idx(x,y){return ((y+NY)%NY)*NX+((x+NX)%NX);}
+function recondense(){for(let i=0;i<Ar.length;i++){Ar[i]=0.1*gauss();Ai[i]=0.1*gauss();}}
+recondense();
+let defects=[];
+function imprintPair(fx,fy){
+  const x1=fx-4, x2=fx+4;
+  for(let y=0;y<NY;y++)for(let x=0;x<NX;x++){
+    const th=Math.atan2(y-fy,x-x1)-Math.atan2(y-fy,x-x2);
+    const cs=Math.cos(th), sn=Math.sin(th), i=y*NX+x;
+    const r=Ar[i]*cs-Ai[i]*sn, m=Ar[i]*sn+Ai[i]*cs;
+    Ar[i]=r; Ai[i]=m;
+  }
+}
+let frame=0;
+function step(){
+  frame++;
+  for(let y=0;y<NY;y++)for(let x=0;x<NX;x++){
+    const i=y*NX+x;
+    const ar=Ar[i], ai=Ai[i];
+    const lr=Ar[idx(x+1,y)]+Ar[idx(x-1,y)]+Ar[idx(x,y+1)]+Ar[idx(x,y-1)]-4*ar;
+    const li=Ai[idx(x+1,y)]+Ai[idx(x-1,y)]+Ai[idx(x,y+1)]+Ai[idx(x,y-1)]-4*ai;
+    const m2=ar*ar+ai*ai;
+    amp2[i]=m2;
+    const sg=1/(1+Math.exp(-gam*(m2-1)));
+    const pr=eta*0.15*sg;
+    const dR=ar+lr-b*li-m2*(ar-c*ai)+pr*ar;
+    const dI=ai+li+b*lr-m2*(ai+c*ar)+pr*ai;
+    const nz=eps*(1+beta*Math.sqrt(m2));
+    Br[i]=ar+dt*dR+nz*gauss();
+    Bi[i]=ai+dt*dI+nz*gauss();
+  }
+  let t=Ar; Ar=Br; Br=t; t=Ai; Ai=Bi; Bi=t;
+  const px=img.data;
+  for(let i=0;i<Ar.length;i++){
+    const amp_sq=amp2[i];
+    const amp=Math.sqrt(amp_sq);
+    const br=Math.min(1,amp*1.05);
+    let r,g,bl;
+    if(amp>1e-6){
+      const s=br/amp;
+      const R_term=Ar[i]*s;
+      const cos_g_term=-0.5*Ar[i]+0.8660254*Ai[i];
+      const cos_bl_term=-0.5*Ar[i]-0.8660254*Ai[i];
+      r=0.5*(br+R_term);
+      g=0.5*(br+cos_g_term*s);
+      bl=0.5*(br+cos_bl_term*s);
+    }else{
+      r=g=bl=0;
+    }
+    const j=i*4;
+    px[j]=20+215*r*0.85+20*bl;
+    px[j+1]=10+200*g;
+    px[j+2]=40+215*bl;
+    px[j+3]=255;
+  }
+  octx.putImageData(img,0,0);
+  ctx.imageSmoothingEnabled=true;
+  ctx.drawImage(off,0,0,cssW,cssH);
+  if(frame%6===0){
+    defects=[];
+    let pos=0,neg=0;
+    const phases=new Float32Array(NX*NY);
+    for(let i=0;i<Ar.length;i++){
+      phases[i]=Math.atan2(Ai[i],Ar[i]);
+    }
+    const currentDefects = [];
+    for(let y=0;y<NY-1;y++)for(let x=0;x<NX-1;x++){
+      const t0=phases[y*NX+x];
+      const t1=phases[y*NX+x+1];
+      const t2=phases[(y+1)*NX+x+1];
+      const t3=phases[(y+1)*NX+x];
+      let s=0, d;
+      d=t1-t0; if(d>3.1416)d-=6.2832; if(d<-3.1416)d+=6.2832; s+=d;
+      d=t2-t1; if(d>3.1416)d-=6.2832; if(d<-3.1416)d+=6.2832; s+=d;
+      d=t3-t2; if(d>3.1416)d-=6.2832; if(d<-3.1416)d+=6.2832; s+=d;
+      d=t0-t3; if(d>3.1416)d-=6.2832; if(d<-3.1416)d+=6.2832; s+=d;
+      const w=Math.round(s/6.2832);
+      if(w!==0){
+        currentDefects.push({x, y, w});
+        defects.push([x,y,w]);
+        if(w>0)pos++; else neg++;
+      }
+    }
+    if (prevDefects.length > 0 || currentDefects.length > 0) {
+      let triggerCount = 0;
+      for (const cur of currentDefects) {
+        let matched = false;
+        for (const prev of prevDefects) {
+          if (cur.w === prev.w) {
+            const dist = Math.sqrt((cur.x - prev.x)**2 + (cur.y - prev.y)**2);
+            if (dist < 5.0) { matched = true; break; }
+          }
+        }
+        if (!matched && triggerCount < 3) {
+          synth.triggerVortexEvent(cur.x / NX, cur.y / NY, cur.w, "birth");
+          triggerCount++;
+        }
+      }
+      for (const prev of prevDefects) {
+        let matched = false;
+        for (const cur of currentDefects) {
+          if (cur.w === prev.w) {
+            const dist = Math.sqrt((cur.x - prev.x)**2 + (cur.y - prev.y)**2);
+            if (dist < 5.0) { matched = true; break; }
+          }
+        }
+        if (!matched && triggerCount < 3) {
+          synth.triggerVortexEvent(prev.x / NX, prev.y / NY, prev.w, "annihilation");
+          triggerCount++;
+        }
+      }
+    }
+    prevDefects = currentDefects;
+    document.getElementById('g-def').textContent=pos+' / '+neg;
+    document.getElementById('g-net').textContent=(pos-neg>0?'+':'')+(pos-neg);
+    const bf=1+b*c;
+    document.getElementById('g-bf').textContent=bf.toFixed(2);
+    let rg;
+    const dens=(pos+neg)/(NX*NY);
+    if(bf<0) rg=dens>0.004?'Defect chaos':'Phase turbulence';
+    else rg=(pos+neg)>2?'Vortex glass':'Synchronized';
+    document.getElementById('g-regime').textContent=rg;
+  }
+  const sx=cssW/NX, sy=cssH/NY;
+  ctx.lineWidth=1.5;
+  for(const[dx,dy,w]of defects){
+    ctx.strokeStyle=w>0?'rgba(255,255,255,0.9)':'rgba(80,230,255,0.9)';
+    ctx.beginPath();
+    ctx.arc((dx+1)*sx,(dy+1)*sy,4.5,0,6.2832);
+    ctx.stroke();
+  }
+  requestAnimationFrame(step);
+}
+cv.addEventListener('pointerdown',e=>{
+  synth.resumeContext();
+  const r=cv.getBoundingClientRect();
+  imprintPair((e.clientX-r.left)/r.width*NX,(e.clientY-r.top)/r.height*NY);
+});
+window.addEventListener('click',()=>synth.resumeContext(),{once:true});
+window.addEventListener('touchstart',()=>synth.resumeContext(),{once:true});
+function bind(id,fn){const el=document.getElementById(id),o=document.getElementById(id+'-v');el.addEventListener('input',()=>{const x=parseFloat(el.value);fn(x);o.textContent=x.toFixed(2);});}
+bind('g-b',x=>b=x); bind('g-c',x=>c=x); bind('g-eta',x=>eta=x); bind('g-eps',x=>eps=x);
+function setS(id,x){document.getElementById(id).value=x;document.getElementById(id+'-v').textContent=x.toFixed(2);}
+function preset(nb,nc,ne,ns){b=nb;c=nc;eta=ne;eps=ns;setS('g-b',nb);setS('g-c',nc);setS('g-eta',ne);setS('g-eps',ns);}
+document.getElementById('g-lattice').onclick=()=>preset(0,1.0,0.4,0.006);
+document.getElementById('g-chaos').onclick=()=>preset(2.0,-1.0,0.4,0.006);
+document.getElementById('g-phase').onclick=()=>preset(1.5,-0.75,0.3,0.004);
+document.getElementById('g-nls').onclick=()=>preset(2.8,2.8,0.15,0.002);
+document.getElementById('g-reset').onclick=recondense;
+step();
+})();
+</script>

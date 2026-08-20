@@ -1,0 +1,155 @@
+openapi: 3.0.3
+info:
+  title: ZKAEDI Autonomous Systems Governance & Monetization API
+  version: 2.0.0
+  description: >
+    Production service contract for subscription lifecycle management,
+    usage reservation & billing, provider webhook verification, revenue reporting,
+    and health metrics telemetry.
+paths:
+  /subscriptions:
+    post:
+      summary: Create or upgrade subscription
+      operationId: createSubscription
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [user_id, tier, billing_model]
+              properties:
+                user_id: { type: string }
+                tier: { type: string, enum: [BASIC, PRO, ENTERPRISE] }
+                billing_model: { type: string, enum: [SUBSCRIPTION, USAGE_BASED, HYBRID] }
+      responses:
+        '200':
+          description: Subscription created successfully
+        '400':
+          description: Invalid request body
+        '401':
+          description: Invalid credential or missing authentication
+        '409':
+          description: Idempotency conflict
+
+  /credentials/rotate:
+    post:
+      summary: Rotate machine credential API key
+      operationId: rotateCredential
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [credential_id]
+              properties:
+                credential_id: { type: string }
+      responses:
+        '200':
+          description: Credential rotated successfully
+        '401':
+          description: Invalid credential
+        '404':
+          description: Credential not found
+
+  /credentials/revoke:
+    post:
+      summary: Revoke machine credential API key
+      operationId: revokeCredential
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [credential_id]
+              properties:
+                credential_id: { type: string }
+      responses:
+        '200':
+          description: Credential revoked successfully
+        '404':
+          description: Credential not found
+
+  /usage-events:
+    post:
+      summary: Record usage event and reserve limits
+      operationId: recordUsageEvent
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [subscription_id, component_name, operation_count]
+              properties:
+                subscription_id: { type: string }
+                component_name: { type: string }
+                operation_count: { type: integer, minimum: 1 }
+                latency_ms: { type: number }
+                event_id: { type: string }
+      responses:
+        '200':
+          description: Usage recorded successfully
+        '403':
+          description: Entitlement denied
+        '409':
+          description: Idempotency conflict
+        '429':
+          description: Usage limit exceeded
+
+  /webhooks/{provider}:
+    post:
+      summary: Ingest and verify payment provider webhook
+      operationId: processProviderWebhook
+      parameters:
+        - name: provider
+          in: path
+          required: true
+          schema: { type: string, enum: [stripe, adyen] }
+      responses:
+        '200':
+          description: Webhook processed and ledger entry recorded
+        '400':
+          description: Invalid webhook signature or payload
+        '409':
+          description: Conflicting replay or duplicate payment event
+        '422':
+          description: Unsupported provider event type
+
+  /revenue/report:
+    get:
+      summary: Fetch financial ledger revenue report
+      operationId: getRevenueReport
+      responses:
+        '200':
+          description: Total revenue and aggregated financial metrics
+        '401':
+          description: Authentication required
+
+  /health/live:
+    get:
+      summary: Liveness probe
+      operationId: getLiveness
+      responses:
+        '200':
+          description: Service process is live
+
+  /health/ready:
+    get:
+      summary: Readiness probe
+      operationId: getReadiness
+      responses:
+        '200':
+          description: Service dependencies and database connections are ready
+        '503':
+          description: Dependency or database connection unavailable
+
+  /metrics:
+    get:
+      summary: Prometheus metrics endpoint
+      operationId: getMetrics
+      responses:
+        '200':
+          description: Prometheus formatted metric counters and gauges

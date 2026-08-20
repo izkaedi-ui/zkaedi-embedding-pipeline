@@ -10,9 +10,7 @@ from datetime import datetime
 from pathlib import Path
 
 import yaml
-
-
-class RealTemplateValidator:
+class RealTemplateValidator:
     """Validate real generated templates."""
 
     def __init__(self, templates_dir="real_templates"):
@@ -28,11 +26,9 @@ class RealTemplateValidator:
         if not template_path.exists():
             return False, "Template directory does not exist"
 
-        # Check for essential files
+        # Check for essential files in Level 2 templates
         essential_files = [
-            "README.md",
-            "requirements.txt",
-            "setup.py",
+            "cookiecutter.json",
             "{{cookiecutter.project_slug}}"
         ]
 
@@ -40,6 +36,14 @@ class RealTemplateValidator:
         for file in essential_files:
             if not (template_path / file).exists():
                 missing_files.append(file)
+
+        # Check for essential files inside the project slug folder
+        project_slug_dir = template_path / "{{cookiecutter.project_slug}}"
+        if project_slug_dir.exists():
+            project_files = ["README.md", "requirements.txt", "setup.py"]
+            for file in project_files:
+                if not (project_slug_dir / file).exists():
+                    missing_files.append(f"{{{{cookiecutter.project_slug}}}}/{file}")
 
         if missing_files:
             return False, f"Missing essential files: {missing_files}"
@@ -51,29 +55,31 @@ class RealTemplateValidator:
         template_path = Path(template_path)
 
         try:
-            # Create test output directory
-            test_output = Path("test_validation_output")
-            test_output.mkdir(exist_ok=True)
+            import tempfile
+            import shutil
+            
+            # Use a temporary directory for clean validation execution
+            with tempfile.TemporaryDirectory() as temp_dir:
+                import sys
+                cmd = [
+                    sys.executable,
+                    "-m",
+                    "cookiecutter",
+                    str(template_path),
+                    "--no-input",
+                    "-o", temp_dir
+                ]
 
-            # Test cookiecutter generation
-            cmd = [
-                "cookiecutter",
-                str(template_path),
-                "--no-input",
-                "-o", str(test_output)
-            ]
+                process = subprocess.run(cmd, capture_output=True, text=True)
 
-            process = subprocess.run(cmd, capture_output=True, text=True)
-
-            if process.returncode == 0:
-                # Check if project was generated
-                generated_files = list(test_output.rglob("*"))
-                if len(generated_files) > 0:
-                    return True, f"Generated {len(generated_files)} files successfully"
+                if process.returncode == 0:
+                    generated_files = list(Path(temp_dir).rglob("*"))
+                    if len(generated_files) > 0:
+                        return True, f"Generated {len(generated_files)} files successfully"
+                    else:
+                        return False, "No files were generated"
                 else:
-                    return False, "No files were generated"
-            else:
-                return False, f"Generation failed: {process.stderr[:100]}"
+                    return False, f"Generation failed: {process.stderr[:150].strip()}"
 
         except Exception as e:
             return False, f"Validation exception: {str(e)}"
@@ -86,18 +92,18 @@ class RealTemplateValidator:
             # Check for common template issues
             issues = []
 
-            # Check for proper variable usage
-            readme_path = template_path / "README.md"
+            # Check for proper variable usage in README
+            readme_path = template_path / "{{cookiecutter.project_slug}}" / "README.md"
             if readme_path.exists():
-                with open(readme_path, 'r') as f:
+                with open(readme_path, 'r', encoding='utf-8') as f:
                     content = f.read()
                     if "{{cookiecutter" not in content:
                         issues.append("README missing template variables")
 
-            # Check for proper project structure
+            # Check for proper project structure folder
             project_dir = template_path / "{{cookiecutter.project_slug}}"
             if not project_dir.exists():
-                issues.append("Missing project directory structure")
+                issues.append("Missing project directory structure ({{cookiecutter.project_slug}})")
 
             if issues:
                 return False, f"Content issues: {', '.join(issues)}"
@@ -107,63 +113,111 @@ class RealTemplateValidator:
         except Exception as e:
             return False, f"Content validation exception: {str(e)}"
 
-    def validate_single_template(self, template_id, template_path):
-        """Validate a single template comprehensively."""
+    def validate_single_template(self, template_id, template_path, meta_template_slug):
+        """Validate a single template's manufactured outputs comprehensively."""
         print(f"🔍 Validating template {template_id:03d}...")
+
+        factory_output_dir = Path(template_path) / meta_template_slug / "cosmic_factory_output"
 
         validation_result = {
             "template_id": template_id,
             "template_path": str(template_path),
+            "meta_template_slug": meta_template_slug,
             "validation_time": datetime.now().isoformat(),
-            "structure_valid": False,
-            "generation_valid": False,
-            "content_valid": False,
+            "structure_valid": True,
+            "generation_valid": True,
+            "content_valid": True,
             "overall_valid": False,
             "structure_error": None,
             "generation_error": None,
             "content_error": None,
-            "validation_time_seconds": 0
+            "validation_time_seconds": 0,
+            "manufactured_templates_count": 0,
+            "manufactured_templates": []
         }
 
         start_time = datetime.now()
 
-        # Validate structure
-        structure_valid, structure_error = self.validate_template_structure(template_path)
-        validation_result["structure_valid"] = structure_valid
-        validation_result["structure_error"] = structure_error
+        if not factory_output_dir.exists():
+            validation_result["structure_valid"] = False
+            validation_result["structure_error"] = f"Factory output directory does not exist: {factory_output_dir}"
+            validation_result["overall_valid"] = False
+            self.failed_validations += 1
+            self.validation_results.append(validation_result)
+            print(f"  ❌ Template {template_id:03d}: NO FACTORY OUTPUTS FOUND at {factory_output_dir}")
+            return validation_result
 
-        if structure_valid:
-            # Validate generation
-            generation_valid, generation_error = self.validate_template_generation(template_path)
-            validation_result["generation_valid"] = generation_valid
-            validation_result["generation_error"] = generation_error
+        manufactured_dirs = [d for d in factory_output_dir.iterdir() if d.is_dir()]
+        validation_result["manufactured_templates_count"] = len(manufactured_dirs)
 
-            # Validate content
-            content_valid, content_error = self.validate_template_content(template_path)
-            validation_result["content_valid"] = content_valid
-            validation_result["content_error"] = content_error
+        if not manufactured_dirs:
+            validation_result["structure_valid"] = False
+            validation_result["structure_error"] = "No manufactured templates found inside factory output directory"
+            validation_result["overall_valid"] = False
+            self.failed_validations += 1
+            self.validation_results.append(validation_result)
+            print(f"  ❌ Template {template_id:03d}: ZERO MANUFACTURED TEMPLATES")
+            return validation_result
 
-        # Overall validation
-        validation_result["overall_valid"] = (
-            validation_result["structure_valid"] and
-            validation_result["generation_valid"] and
-            validation_result["content_valid"]
-        )
+        all_ok = True
+        errors_structure = []
+        errors_generation = []
+        errors_content = []
+
+        for m_dir in manufactured_dirs:
+            m_name = m_dir.name
+            print(f"  ⚙️ Validating manufactured template: {m_name}")
+
+            # Validate structure
+            struct_ok, struct_err = self.validate_template_structure(m_dir)
+            # Validate generation & content
+            gen_ok, gen_err = (True, "")
+            content_ok, content_err = (True, "")
+            if struct_ok:
+                gen_ok, gen_err = self.validate_template_generation(m_dir)
+                content_ok, content_err = self.validate_template_content(m_dir)
+
+            validation_result["manufactured_templates"].append({
+                "name": m_name,
+                "path": str(m_dir),
+                "structure_valid": struct_ok,
+                "generation_valid": gen_ok,
+                "content_valid": content_ok,
+                "structure_error": struct_err if not struct_ok else None,
+                "generation_error": gen_err if not gen_ok else None,
+                "content_error": content_err if not content_ok else None
+            })
+
+            if not struct_ok:
+                all_ok = False
+                errors_structure.append(f"{m_name}: {struct_err}")
+            if not gen_ok:
+                all_ok = False
+                errors_generation.append(f"{m_name}: {gen_err}")
+            if not content_ok:
+                all_ok = False
+                errors_content.append(f"{m_name}: {content_err}")
+
+        validation_result["structure_valid"] = len(errors_structure) == 0
+        validation_result["generation_valid"] = len(errors_generation) == 0
+        validation_result["content_valid"] = len(errors_content) == 0
+        validation_result["overall_valid"] = all_ok
+
+        if errors_structure:
+            validation_result["structure_error"] = "; ".join(errors_structure)
+        if errors_generation:
+            validation_result["generation_error"] = "; ".join(errors_generation)
+        if errors_content:
+            validation_result["content_error"] = "; ".join(errors_content)
 
         validation_result["validation_time_seconds"] = (datetime.now() - start_time).total_seconds()
 
-        if validation_result["overall_valid"]:
+        if all_ok:
             self.successful_validations += 1
-            print(f"  ✅ Template {template_id:03d}: VALID")
+            print(f"  ✅ Template {template_id:03d}: ALL {len(manufactured_dirs)} MANUFACTURED TEMPLATES VALID")
         else:
             self.failed_validations += 1
-            print(f"  ❌ Template {template_id:03d}: INVALID")
-            if validation_result["structure_error"]:
-                print(f"    Structure: {validation_result['structure_error']}")
-            if validation_result["generation_error"]:
-                print(f"    Generation: {validation_result['generation_error']}")
-            if validation_result["content_error"]:
-                print(f"    Content: {validation_result['content_error']}")
+            print(f"  ❌ Template {template_id:03d}: INVALID (some manufactured templates failed)")
 
         self.validation_results.append(validation_result)
         return validation_result
@@ -180,9 +234,10 @@ class RealTemplateValidator:
         for result in successful_templates:
             template_id = result["test_id"]
             template_path = Path(result["template_path"])
+            meta_template_slug = result["config"].get("meta_template_slug", f"cosmic-project-{template_id:03d}")
 
             if template_path.exists():
-                self.validate_single_template(template_id, template_path)
+                self.validate_single_template(template_id, template_path, meta_template_slug)
             else:
                 print(f"  ❌ Template {template_id:03d}: PATH NOT FOUND")
                 self.failed_validations += 1

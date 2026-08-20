@@ -7,6 +7,7 @@ Replaces simulated data with real cookiecutter execution!
 import json
 import random
 import subprocess
+import sys
 import time
 from datetime import datetime
 from pathlib import Path
@@ -17,8 +18,11 @@ import yaml
 class RealCosmicTemplateGenerator:
     """Generate real templates using cookiecutter."""
 
-    def __init__(self, base_template_path="../", output_dir="real_templates"):
-        self.base_template_path = Path(base_template_path)
+    def __init__(self, base_template_path=None, output_dir="real_templates"):
+        if base_template_path is None:
+            # Use absolute path to the cosmic-meta-template-generator directory
+            base_template_path = Path(__file__).parent.parent / "cosmic-meta-template-generator"
+        self.base_template_path = Path(base_template_path).resolve()
         self.output_dir = Path(output_dir)
         self.output_dir.mkdir(exist_ok=True)
 
@@ -37,23 +41,42 @@ class RealCosmicTemplateGenerator:
 
         # Create unique test configuration
         config = {
-            "project_name": f"cosmic-project-{test_id:03d}",
-            "project_slug": f"cosmic-project-{test_id:03d}",
-            "domain": random.choice(self.domains),
-            "language": random.choice(self.languages),
-            "architecture": random.choice(self.architectures),
-            "description": f"Real cosmic template {test_id}",
-            "author": "Cosmic Generator",
-            "version": "1.0.0"
+            "meta_template_name": f"cosmic-project-{test_id:03d}",
+            "meta_template_slug": f"cosmic-project-{test_id:03d}",
+            "meta_description": f"Real cosmic template {test_id}",
+            "author_name": "Cosmic Generator",
+            "author_email": "cosmic@example.com",
+            "github_username": "cosmic-generator",
+            "target_domain": random.choice(self.domains),
+            "programming_languages": [random.choice(self.languages)],
+            "architecture_patterns": [random.choice(self.architectures)],
+            "license": "MIT",
+            "version": "1.0.0",
+            "year": "2025",
+            "cosmic_features": {
+                "self_modification": "y",
+                "infinite_spawning": "y",
+                "template_dna": "y",
+                "quantum_entanglement": "y",
+                "recursive_documentation": "y",
+                "meta_testing": "y",
+                "cosmic_ci_cd": "y"
+            }
         }
 
-        test_dir = self.output_dir / f"test_{test_id:03d}"
+        test_dir = (self.output_dir / f"test_{test_id:03d}").resolve()
         test_dir.mkdir(exist_ok=True)
 
         start_time = time.time()
         result = {
             "test_id": test_id,
-            "config": config,
+            "config": {
+                "domain": config["target_domain"],
+                "language": config["programming_languages"][0],
+                "architecture": config["architecture_patterns"][0],
+                "meta_template_name": config["meta_template_name"],
+                "meta_template_slug": config["meta_template_slug"]
+            },
             "start_time": datetime.now().isoformat(),
             "success": False,
             "error": None,
@@ -63,24 +86,32 @@ class RealCosmicTemplateGenerator:
         }
 
         try:
-            # Create cookiecutter.json for this test
             cookiecutter_config = {
-                "project_name": config["project_name"],
-                "project_slug": config["project_slug"],
-                "domain": config["domain"],
-                "language": config["language"],
-                "architecture": config["architecture"],
-                "description": config["description"],
-                "author": config["author"],
-                "version": config["version"]
+                "default_context": {
+                    "meta_template_name": config["meta_template_name"],
+                    "meta_template_slug": config["meta_template_slug"],
+                    "meta_description": config["meta_description"],
+                    "author_name": config["author_name"],
+                    "author_email": config["author_email"],
+                    "github_username": config["github_username"],
+                    "target_domain": config["target_domain"],
+                    "programming_languages": config["programming_languages"],
+                    "architecture_patterns": config["architecture_patterns"],
+                    "license": config["license"],
+                    "version": config["version"],
+                    "year": config["year"],
+                    "cosmic_features": config["cosmic_features"]
+                }
             }
 
-            config_path = test_dir / "cookiecutter.json"
+            config_path = (test_dir / "cookiecutter.json").resolve()
             with open(config_path, 'w') as f:
                 json.dump(cookiecutter_config, f, indent=2)
 
             # Run cookiecutter command
             cmd = [
+                sys.executable,
+                "-m",
                 "cookiecutter",
                 str(self.base_template_path),
                 "--no-input",
@@ -88,7 +119,7 @@ class RealCosmicTemplateGenerator:
                 "--config-file", str(config_path)
             ]
 
-            print(f"  📝 Running: {' '.join(cmd)}")
+            print(f"  📝 Running: {' '.join([str(c) for c in cmd])}")
             process = subprocess.run(cmd, capture_output=True, text=True, cwd=test_dir)
 
             result["generation_time"] = time.time() - start_time
@@ -100,6 +131,31 @@ class RealCosmicTemplateGenerator:
                 result["files_generated"] = len(generated_files)
                 self.successful_generations += 1
                 print(f"  ✅ SUCCESS: {len(generated_files)} files generated in {result['generation_time']:.2f}s")
+                
+                # Invoke the manufactured template factory (Level 3 -> Level 2)
+                factory_script = test_dir / config["meta_template_slug"] / "cosmic_template_factory.py"
+                if factory_script.exists():
+                    print(f"  🏭 Invoking CosmicTemplateFactory: {factory_script}")
+                    factory_process = subprocess.run(
+                        [sys.executable, "cosmic_template_factory.py"],
+                        capture_output=True,
+                        text=True,
+                        cwd=str(factory_script.parent)
+                    )
+                    if factory_process.returncode == 0:
+                        print(f"  ✨ Manufactured Level 2 templates inside {factory_script.parent}/cosmic_factory_output")
+                    else:
+                        print(f"  ❌ Factory execution failed: {factory_process.stderr[:200]}")
+                        result["success"] = False
+                        result["error"] = f"Factory execution failed: {factory_process.stderr}"
+                        self.successful_generations -= 1
+                        self.failed_generations += 1
+                else:
+                    print(f"  ❌ Factory script not found: {factory_script}")
+                    result["success"] = False
+                    result["error"] = "Factory script not found"
+                    self.successful_generations -= 1
+                    self.failed_generations += 1
             else:
                 result["error"] = process.stderr
                 self.failed_generations += 1

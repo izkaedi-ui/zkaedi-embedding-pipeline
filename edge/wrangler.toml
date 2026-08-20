@@ -1,0 +1,11 @@
+name = "zkaedi-webhook-gateway"
+main = "edge_webhook_worker.ts"
+compatibility_date = "2024-01-01"
+workers_dev = true
+
+[[r2_buckets]]
+binding = "ASSET_BUCKET"
+bucket_name = "zkaedi-generative-assets"
+
+[vars]
+AUTH_BEARER_TOKEN = "zkaedi-secure-webhook-token"
