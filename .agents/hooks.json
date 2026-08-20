@@ -1,0 +1,12 @@
+{
+    "sync-team-status": {
+        "PreToolUse": []
+    },
+    "swarm-coordination": {
+        "PreInvocation": [],
+        "PostInvocation": []
+    },
+    "broadcast_and_verify": {
+        "PreToolUse": []
+    }
+}

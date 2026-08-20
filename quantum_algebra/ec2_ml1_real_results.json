@@ -1,0 +1,218 @@
+{
+  "circuits": [
+    {
+      "circuit": "EC-2-real",
+      "n_qubits": 6,
+      "n_generators": 12,
+      "n_pass": 12,
+      "elapsed_s": 0.974,
+      "verdict": "ALL PASS",
+      "generators": [
+        {
+          "generator": "X_0",
+          "n_terms": 48,
+          "norm": 1.0,
+          "norm_ok": true,
+          "hermitian": true,
+          "pass": true
+        },
+        {
+          "generator": "X_1",
+          "n_terms": 1,
+          "norm": 1.0,
+          "norm_ok": true,
+          "hermitian": true,
+          "pass": true
+        },
+        {
+          "generator": "X_2",
+          "n_terms": 2,
+          "norm": 1.0,
+          "norm_ok": true,
+          "hermitian": true,
+          "pass": true
+        },
+        {
+          "generator": "X_3",
+          "n_terms": 101,
+          "norm": 1.0,
+          "norm_ok": true,
+          "hermitian": true,
+          "pass": true
+        },
+        {
+          "generator": "X_4",
+          "n_terms": 40,
+          "norm": 1.0,
+          "norm_ok": true,
+          "hermitian": true,
+          "pass": true
+        },
+        {
+          "generator": "X_5",
+          "n_terms": 40,
+          "norm": 1.0,
+          "norm_ok": true,
+          "hermitian": true,
+          "pass": true
+        },
+        {
+          "generator": "Z_0",
+          "n_terms": 1,
+          "norm": 1.0,
+          "norm_ok": true,
+          "hermitian": true,
+          "pass": true
+        },
+        {
+          "generator": "Z_1",
+          "n_terms": 8,
+          "norm": 1.0,
+          "norm_ok": true,
+          "hermitian": true,
+          "pass": true
+        },
+        {
+          "generator": "Z_2",
+          "n_terms": 12,
+          "norm": 1.0,
+          "norm_ok": true,
+          "hermitian": true,
+          "pass": true
+        },
+        {
+          "generator": "Z_3",
+          "n_terms": 65,
+          "norm": 1.0,
+          "norm_ok": true,
+          "hermitian": true,
+          "pass": true
+        },
+        {
+          "generator": "Z_4",
+          "n_terms": 1,
+          "norm": 1.0,
+          "norm_ok": true,
+          "hermitian": true,
+          "pass": true
+        },
+        {
+          "generator": "Z_5",
+          "n_terms": 16,
+          "norm": 1.0,
+          "norm_ok": true,
+          "hermitian": true,
+          "pass": true
+        }
+      ]
+    },
+    {
+      "circuit": "ML-1",
+      "n_qubits": 4,
+      "n_generators": 12,
+      "n_pass": 12,
+      "elapsed_s": 0.132,
+      "verdict": "ALL PASS",
+      "generators": [
+        {
+          "generator": "X_0",
+          "n_terms": 3,
+          "norm": 1.0,
+          "norm_ok": true,
+          "hermitian": true,
+          "pass": true
+        },
+        {
+          "generator": "X_1",
+          "n_terms": 3,
+          "norm": 1.0,
+          "norm_ok": true,
+          "hermitian": true,
+          "pass": true
+        },
+        {
+          "generator": "X_2",
+          "n_terms": 1,
+          "norm": 1.0,
+          "norm_ok": true,
+          "hermitian": true,
+          "pass": true
+        },
+        {
+          "generator": "X_3",
+          "n_terms": 3,
+          "norm": 1.0,
+          "norm_ok": true,
+          "hermitian": true,
+          "pass": true
+        },
+        {
+          "generator": "Y_0",
+          "n_terms": 2,
+          "norm": 1.0,
+          "norm_ok": true,
+          "hermitian": true,
+          "pass": true
+        },
+        {
+          "generator": "Y_1",
+          "n_terms": 2,
+          "norm": 1.0,
+          "norm_ok": true,
+          "hermitian": true,
+          "pass": true
+        },
+        {
+          "generator": "Y_2",
+          "n_terms": 2,
+          "norm": 1.0,
+          "norm_ok": true,
+          "hermitian": true,
+          "pass": true
+        },
+        {
+          "generator": "Y_3",
+          "n_terms": 2,
+          "norm": 1.0,
+          "norm_ok": true,
+          "hermitian": true,
+          "pass": true
+        },
+        {
+          "generator": "Z_0",
+          "n_terms": 3,
+          "norm": 1.0,
+          "norm_ok": true,
+          "hermitian": true,
+          "pass": true
+        },
+        {
+          "generator": "Z_1",
+          "n_terms": 3,
+          "norm": 1.0,
+          "norm_ok": true,
+          "hermitian": true,
+          "pass": true
+        },
+        {
+          "generator": "Z_2",
+          "n_terms": 2,
+          "norm": 1.0,
+          "norm_ok": true,
+          "hermitian": true,
+          "pass": true
+        },
+        {
+          "generator": "Z_3",
+          "n_terms": 3,
+          "norm": 1.0,
+          "norm_ok": true,
+          "hermitian": true,
+          "pass": true
+        }
+      ]
+    }
+  ],
+  "total_pass": 24,
+  "total_generators": 24
+}

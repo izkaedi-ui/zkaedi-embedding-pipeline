@@ -1,0 +1,32 @@
+{
+  "basic": {
+    "name": "Basic",
+    "monthly_price": "29.99",
+    "currency": "USD",
+    "monthly_operations": 10000,
+    "overage_price_per_operation": "0.0010",
+    "features": ["core_api", "basic_monitoring"],
+    "requests_per_minute": 60,
+    "cascade_systems": ["error_handler", "fallback_system"]
+  },
+  "pro": {
+    "name": "Pro",
+    "monthly_price": "99.99",
+    "currency": "USD",
+    "monthly_operations": 100000,
+    "overage_price_per_operation": "0.0008",
+    "features": ["core_api", "advanced_api", "circuit_breaker", "drift_detection", "quantum_simulation"],
+    "requests_per_minute": 600,
+    "cascade_systems": ["error_handler", "fallback_system", "circuit_breaker", "drift_detection", "quantum_simulation"]
+  },
+  "enterprise": {
+    "name": "Enterprise",
+    "monthly_price": "299.99",
+    "currency": "USD",
+    "monthly_operations": 1000000,
+    "overage_price_per_operation": "0.0005",
+    "features": ["core_api", "advanced_api", "enterprise_api", "control_plane", "auto_generator"],
+    "requests_per_minute": 6000,
+    "cascade_systems": ["error_handler", "fallback_system", "circuit_breaker", "drift_detection", "quantum_simulation", "control_plane", "auto_generator"]
+  }
+}

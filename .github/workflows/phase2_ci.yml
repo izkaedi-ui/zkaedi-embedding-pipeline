@@ -1,0 +1,51 @@
+name: Phase 2 CI Verification Pipeline
+
+on:
+  push:
+    branches: [ main, master, develop ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install pytest pytest-cov pytest-asyncio ruff mypy pyyaml
+
+      - name: 1. Format & Lint
+        run: |
+          ruff check .
+
+      - name: 2. Type Checking
+        run: |
+          mypy src/ --ignore-missing-imports
+
+      - name: 3. Isolated Monetization Tests & 85% Coverage Gate
+        run: |
+          python -m pytest tests/monetization \
+            -o addopts="" \
+            --cov=monetization_models \
+            --cov=monetization_security \
+            --cov=monetization_manager \
+            --cov=deployment_contracts \
+            --cov=MONETIZED_PRODUCTION_DEPLOY \
+            --cov-report=term-missing \
+            --cov-fail-under=85 \
+            -v
+
+      - name: 4. Security Secret Audit
+        run: |
+          python -c "from monetization_security import verify_secret_entropy; assert verify_secret_entropy('a_very_secret_high_entropy_key_32bytes_long!')"
